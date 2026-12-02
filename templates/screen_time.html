@@ -1,0 +1,133 @@
+<!--Main page for collecting user screen time-->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReFocus - {{ day }}</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>refocus</h1>
+    </header>
+    <main>
+        <!-- Navigation between days -->
+        <nav>
+            {% for d in days %}
+                <a href="{{ url_for('screen_time', day=d) }}"
+                   class="{% if d == day %}active{% endif %}">
+                    {{ d }}
+                </a>
+            {% endfor %}
+        </nav>
+        <!-- Current day -->
+        <h2>{{ day }}</h2>
+        <p>Day {{ day_index + 1 }} of 7</p>
+        <p>
+            Please enter your total screen time and your
+            five most-used applications for {{ day }}.
+        </p>
+
+        <!-- Error message -->
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST">
+            <!-- Total daily screen time -->
+             <!-- Make sure to validate input; overall total minutes should not exceed 1440 (24 hrs * 60 mins)-->
+            <section>
+                <h3>Total Daily Screen Time</h3>
+                <label for="total_hours">Hours:</label>
+                <input type="number"
+                       id="total_hours"
+                       name="total_hours"
+                       min="0"
+                       max="24"
+                       value="{{ current.get('total_hours', 0) }}"
+                       required>
+
+                <label for="total_minutes">Minutes:</label>
+                <input type="number"
+                       id="total_minutes"
+                       name="total_minutes"
+                       min="0"
+                       max="59"
+                       value="{{ current.get('total_minutes', 0) }}"
+                       required>
+            </section>
+
+            <!-- Application inputs -->
+            <section>
+            
+                <h3>Top 5 Most-Used Applications</h3>
+
+                {% for i in range(5) %}
+
+                    <div class="app-entry">
+                        <h4>Application {{ i + 1 }}</h4>
+                            <label>Application:</label>
+                            <select name="app_name" required>
+
+                                <option value="">Select an application</option>
+                                {% for category in applications %}
+                                    <optgroup label="{{ category }}">
+                                        {% for app in applications[category] %}
+                                            <option value="{{ app }}">{{ app }}</option>
+                                        {% endfor %}
+
+                                    </optgroup>
+                                {% endfor %}
+                            </select>
+
+                        <label>Hours:</label>
+
+                        <input type="number"
+                               name="app_hours"
+                               min="0"
+                               max="24"
+                               required>
+
+                        <label>Minutes:</label>
+
+                        <input type="number"
+                               name="app_minutes"
+                               min="0"
+                               max="59"
+                               required>
+
+                    </div>
+
+                {% endfor %}
+
+            </section>
+
+            <!-- Previous and next buttons -->
+            <div class="navigation-buttons">
+
+                <button type="submit">
+
+                    {% if day_index == 6 %}
+                        Save & Continue to Questionnaire
+                    {% else %}
+                        Save & Next Day
+                    {% endif %}
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </main>
+
+    <footer>
+        <p> Copyright &copy; refocus</p>
+    </footer>
+
+</body>
+
+</html>

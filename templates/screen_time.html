@@ -11,7 +11,7 @@
 </head>
 <body>
     <header>
-        <h1>refocus</h1>
+        <h1>ReFocus</h1>
     </header>
     <main>
         <!-- Navigation between days -->
@@ -72,19 +72,20 @@
                             <label>Application:</label>
                             <select name="app_name" required>
 
+                                <!-- Applications are sorted by category listed in the applications dictionary -->
+
                                 <option value="">Select an application</option>
                                 {% for category in applications %}
                                     <optgroup label="{{ category }}">
                                         {% for app in applications[category] %}
                                             <option value="{{ app }}">{{ app }}</option>
                                         {% endfor %}
-
                                     </optgroup>
                                 {% endfor %}
                             </select>
 
                         <label>Hours:</label>
-
+                            <!-- REQUIRED INPUT FIELD-->
                         <input type="number"
                                name="app_hours"
                                min="0"
@@ -125,7 +126,7 @@
     </main>
 
     <footer>
-        <p> Copyright &copy; refocus</p>
+        <p> Copyright &copy; ReFocus</p>
     </footer>
 
 </body>

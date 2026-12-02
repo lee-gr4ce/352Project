@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReFocus | Login</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css.css') }}">
+</head>
+<body>
+    <div class="landing-container">
+
+        <h1>ReFocus.</h1>
+        <p>
+            Understand your digital habits and make more time for what matters to you.
+        </p>
+
+        <div class="login-container">
+            <h2>Welcome Back!</h2>
+            <p>Log in to begin your screen-time assessment.</p>
+
+            {% if error %}
+                <p class="error">{{ error }}</p> <!-- ERROR MESSAGE IF INVALID INPUT OR ACCOUNT NOT FOUND -->
+            {% endif %}
+
+<!-- Create Login form; username then POST (send) to users.json for double checking-->
+            <form method="POST" action="{{ url_for('home') }}">
+                <label for="username">Username:</label>
+                <input type="text"
+                       id="username"
+                       name="username"
+                       placeholder="Enter your username"
+                       autocomplete="username"
+                       required>
+<!-- Password input-->
+                <label for="password">Password:</label>
+                <input type="password"
+                       id="password"
+                       name="password"
+                       placeholder="Enter your password"
+                       autocomplete="current-password"
+                       required>
+                <button type="submit">Log In</button>
+            </form>
+            <p>
+                Don't have an account?
+                <a href="{{ url_for('register') }}">Register</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

@@ -85,24 +85,21 @@ applications = {
 
 # Load saved information from JSON
 def load_data(filename):
-
     try:
         with open(filename, "r", encoding="utf-8") as file:
             return json.load(file)
-
     except (FileNotFoundError, json.JSONDecodeError):
         return {}
 
 
 # Save information to JSON
 def save_data(filename, data):
-
     with open(filename, "w", encoding="utf-8") as file:
         json.dump(data, file, indent=4)
 
 
 # Starting page
-@app.route("/")
+@app.route("/", methods=["GET", "POST"])
 def home():
     if request.method == "POST":
 
@@ -323,132 +320,6 @@ def screen_time(day):
         current=current,
         error=None
     )
-
-# Skip screen-time inputs for testing
-@app.route("/skip-to-questionnaire")
-def skip_to_questionnaire():
-    return redirect(url_for("questionnaire"))
-# Questionnaire page
-@app.route("/questionnaire", methods=["GET", "POST"])
-def questionnaire():
-
-    if request.method == "POST":
-
-        upcoming_deadlines = request.form.getlist("upcoming_deadlines")
-        focus_areas = request.form.getlist("focus_areas")
-        interests = request.form.getlist("interests")
-        essential_apps = request.form.getlist("essential_apps")
-
-        # Validate required questions
-        required_fields = [
-            "biggest_responsibility",
-            "status",
-            "reduction_goal",
-            "reason"
-        ]
-
-        for field in required_fields:
-            if not request.form.get(field):
-                return render_template(
-                    "questionnaire.html",
-                    error="Please answer all required questions."
-                )
-
-        # Validate Question 2
-        if not upcoming_deadlines:
-            return render_template(
-                "questionnaire.html",
-                error="Please answer Question 2."
-            )
-
-        no_deadlines = "No upcoming deadlines or responsibilities"
-
-        if no_deadlines in upcoming_deadlines and len(upcoming_deadlines) > 1:
-            return render_template(
-                "questionnaire.html",
-                error="Select the no-upcoming-deadlines option by itself."
-            )
-
-        # Validate Question 3
-        deadline_timing = request.form.get("deadline_timing")
-
-        if no_deadlines not in upcoming_deadlines and not deadline_timing:
-            return render_template(
-                "questionnaire.html",
-                error="Please answer Question 3."
-            )
-
-        # Validate Question 4
-        status = request.form.get("status")
-        education_level = request.form.get("education_level")
-
-        if status in ["Student", "Both a student and employed"] and not education_level:
-            return render_template(
-                "questionnaire.html",
-                error="Please select your education level."
-            )
-
-        # Validate Question 5
-        if len(focus_areas) != 3:
-            return render_template(
-                "questionnaire.html",
-                error="Please select exactly 3 areas in Question 5."
-            )
-
-        # Validate Question 6
-        if len(interests) != 3:
-            return render_template(
-                "questionnaire.html",
-                error="Please select exactly 3 topics in Question 6."
-            )
-
-        # Get Question 7 rankings
-        recommendations = {
-            "Short-form videos (under 2 minutes)": request.form.get("recommendation_short_videos"),
-            "Tutorials and learning resources": request.form.get("recommendation_tutorials"),
-            "Study techniques": request.form.get("recommendation_study"),
-            "Fitness videos": request.form.get("recommendation_fitness"),
-            "Creative activities": request.form.get("recommendation_creative")
-        }
-
-        selected_ranks = [
-            rank for rank in recommendations.values() if rank
-        ]
-
-        if len(selected_ranks) != 3 or set(selected_ranks) != {"1", "2", "3"}:
-            return render_template(
-                "questionnaire.html",
-                error="Please rank exactly 3 recommendation types as 1st, 2nd, and 3rd."
-            )
-
-        # Validate Question 8
-        if not essential_apps:
-            return render_template(
-                "questionnaire.html",
-                error="Please select at least one option in Question 8."
-            )
-
-        # Save questionnaire answers
-        answers = {
-            "biggest_responsibility": request.form.get("biggest_responsibility"),
-            "upcoming_deadlines": upcoming_deadlines,
-            "deadline_timing": deadline_timing if deadline_timing else "No specific deadline",
-            "status": status,
-            "education_level": education_level,
-            "focus_areas": focus_areas,
-            "interests": interests,
-            "recommendations": recommendations,
-            "essential_apps": essential_apps,
-            "reduction_goal": request.form.get("reduction_goal"),
-            "reason": request.form.get("reason")
-        }
-
-        save_data(QUESTIONNAIRE_FILE, answers)
-
-        # Return to Monday for now
-        return render_template("complete.html")
-
-    return render_template("questionnaire.html", error=None)
 
 # Skip screen-time inputs for testing
 @app.route("/skip-to-questionnaire")

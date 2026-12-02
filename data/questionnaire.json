@@ -1,0 +1,33 @@
+{
+    "biggest_responsibility": "Academic responsibilities",
+    "upcoming_deadlines": [
+        "Work-related deadlines"
+    ],
+    "deadline_timing": "Within 2\u20133 days",
+    "status": "Student",
+    "education_level": "Master's",
+    "focus_areas": [
+        "Studying or learning",
+        "Exercising or fitness",
+        "Spending time with family and friends"
+    ],
+    "interests": [
+        "Technology",
+        "Science",
+        "Language learning"
+    ],
+    "recommendations": {
+        "Short-form videos (under 2 minutes)": "1",
+        "Tutorials and learning resources": "",
+        "Study techniques": "2",
+        "Fitness videos": "3",
+        "Creative activities": ""
+    },
+    "essential_apps": [
+        "School or educational applications",
+        "Communication applications",
+        "Productivity applications"
+    ],
+    "reduction_goal": "3\u20135 hours",
+    "reason": "I want to focus on my personal goals."
+}

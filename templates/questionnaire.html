@@ -1,0 +1,271 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReFocus Questionnaire</title>
+</head>
+
+<body>
+
+    <h1>ReFocus Questionnaire</h1>
+
+    <p>
+        Please answer these questions so we can create
+        personalized screen-time recommendations for you.
+    </p>
+
+    <form action="{{ url_for('questionnaire') }}" method="POST">
+
+        {% if error %}
+            <p>{{ error }}</p>
+        {% endif %}
+
+
+        <h3>1. What is your primary responsibility right now?</h3>
+
+        {% for option in [
+            "Academic responsibilities",
+            "Work or career responsibilities",
+            "Personal responsibilities",
+            "Family responsibilities"
+        ] %}
+
+            <label>
+                <input type="radio"
+                       name="biggest_responsibility"
+                       value="{{ option }}"
+                       required>
+                {{ option }}
+            </label><br>
+
+        {% endfor %}
+
+
+        <h3>2. Do you have any upcoming deadlines or important responsibilities?</h3>
+
+        {% for option in [
+            "Exams or quizzes",
+            "School assignments or projects",
+            "Work-related deadlines",
+            "Job interviews",
+            "No upcoming deadlines or responsibilities"
+        ] %}
+
+            <label>
+                <input type="checkbox"
+                       name="upcoming_deadlines"
+                       value="{{ option }}">
+                {{ option }}
+            </label><br>
+
+        {% endfor %}
+
+
+        <h3>3. When is your next upcoming deadline?</h3>
+
+        {% for option in [
+            "Within 24 hours",
+            "Within 2–3 days",
+            "Within a week",
+            "Within a month",
+            "No specific deadline"
+        ] %}
+
+            <label>
+                <input type="radio"
+                       name="deadline_timing"
+                       value="{{ option }}">
+                {{ option }}
+            </label><br>
+
+        {% endfor %}
+
+
+        <h3>4. Which best describes your current status?</h3>
+
+        {% for option in [
+            "Student",
+            "Employed",
+            "Self-employed",
+            "Both a student and employed",
+            "Neither"
+        ] %}
+
+            <label>
+                <input type="radio"
+                       name="status"
+                       value="{{ option }}"
+                       required>
+                {{ option }}
+            </label><br>
+
+        {% endfor %}
+
+        <p>What is your current education level, if applicable?</p>
+
+        {% for option in [
+            "High school or below",
+            "Undergraduate",
+            "Master's",
+            "Doctorate"
+        ] %}
+
+            <label>
+                <input type="radio"
+                       name="education_level"
+                       value="{{ option }}">
+                {{ option }}
+            </label><br>
+
+        {% endfor %}
+
+
+        <h3>5. Which areas would you like to dedicate more time to?</h3>
+
+        <p>Select exactly 3.</p>
+
+        {% for option in [
+            "Studying or learning",
+            "Exercising or fitness",
+            "Developing professional skills",
+            "Spending time with family and friends",
+            "Pursuing hobbies",
+            "Resting and relaxing"
+        ] %}
+
+            <label>
+                <input type="checkbox"
+                       name="focus_areas"
+                       value="{{ option }}">
+                {{ option }}
+            </label><br>
+
+        {% endfor %}
+
+
+        <h3>6. Which topics most closely align with your responsibilities?</h3>
+
+        <p>Select exactly 3.</p>
+
+        {% for option in [
+            "Business",
+            "Technology",
+            "Health and fitness",
+            "Science",
+            "Language learning",
+            "Arts",
+            "Personal development"
+        ] %}
+
+            <label>
+                <input type="checkbox"
+                       name="interests"
+                       value="{{ option }}">
+                {{ option }}
+            </label><br>
+
+        {% endfor %}
+
+
+        <h3>7. What types of recommendations would you prefer?</h3>
+
+        <p>Select and rank your top 3. Use each rank once.</p>
+
+        {% set recommendations = [
+            ("Short-form videos (under 2 minutes)", "recommendation_short_videos"),
+            ("Tutorials and learning resources", "recommendation_tutorials"),
+            ("Study techniques", "recommendation_study"),
+            ("Fitness videos", "recommendation_fitness"),
+            ("Creative activities", "recommendation_creative")
+        ] %}
+
+        {% for option, field in recommendations %}
+
+            <label>{{ option }}</label>
+
+            <select name="{{ field }}">
+                <option value="">Not selected</option>
+                <option value="1">1st</option>
+                <option value="2">2nd</option>
+                <option value="3">3rd</option>
+            </select><br>
+
+        {% endfor %}
+
+
+        <h3>8. Which applications do you need for your daily responsibilities?</h3>
+
+        {% for option in [
+            "School or educational applications",
+            "Work-related applications",
+            "Communication applications",
+            "Productivity applications",
+            "Financial applications",
+            "Social media applications",
+            "Other"
+        ] %}
+
+            <label>
+                <input type="checkbox"
+                       name="essential_apps"
+                       value="{{ option }}">
+                {{ option }}
+            </label><br>
+
+        {% endfor %}
+
+
+        <h3>9. How much screen time would you ideally like to reduce each week?</h3>
+
+        {% for option in [
+            "1–2 hours",
+            "3–5 hours",
+            "6–10 hours",
+            "More than 10 hours",
+            "Not sure"
+        ] %}
+
+            <label>
+                <input type="radio"
+                       name="reduction_goal"
+                       value="{{ option }}"
+                       required>
+                {{ option }}
+            </label><br>
+
+        {% endfor %}
+
+
+        <h3>10. What is your main reason for wanting to reduce your screen time?</h3>
+
+        {% for option in [
+            "I spend too much time scrolling.",
+            "I get distracted from school or work.",
+            "I want to become more productive.",
+            "I want to focus on my personal goals.",
+            "I want to develop healthier digital habits.",
+            "I want more time for offline activities."
+        ] %}
+
+            <label>
+                <input type="radio"
+                       name="reason"
+                       value="{{ option }}"
+                       required>
+                {{ option }}
+            </label><br>
+
+        {% endfor %}
+
+
+        <br>
+
+        <button type="submit">Submit Questionnaire</button>
+
+    </form>
+
+</body>
+</html>

@@ -1,0 +1,282 @@
+{
+    "Monday": {
+        "day": "Monday",
+        "total_hours": 10,
+        "total_minutes": 0,
+        "total_time": 600,
+        "applications": [
+            {
+                "name": "TikTok",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "Instagram",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "Snapchat",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "Other Social Media",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "Google Drive",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            }
+        ],
+        "recorded_time": 600,
+        "remaining_time": 0
+    },
+    "Tuesday": {
+        "day": "Tuesday",
+        "total_hours": 10,
+        "total_minutes": 0,
+        "total_time": 600,
+        "applications": [
+            {
+                "name": "TikTok",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "Instagram",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "Netflix",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "Twitch",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "Gmail",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            }
+        ],
+        "recorded_time": 600,
+        "remaining_time": 0
+    },
+    "Wednesday": {
+        "day": "Wednesday",
+        "total_hours": 10,
+        "total_minutes": 0,
+        "total_time": 600,
+        "applications": [
+            {
+                "name": "Facebook",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "All Games",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "Netflix",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "Other Social Media",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "Microsoft 365",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            }
+        ],
+        "recorded_time": 600,
+        "remaining_time": 0
+    },
+    "Thursday": {
+        "day": "Thursday",
+        "total_hours": 10,
+        "total_minutes": 0,
+        "total_time": 600,
+        "applications": [
+            {
+                "name": "TikTok",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "All Games",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "Snapchat",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "Facebook",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "Disney+",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            }
+        ],
+        "recorded_time": 600,
+        "remaining_time": 0
+    },
+    "Friday": {
+        "day": "Friday",
+        "total_hours": 10,
+        "total_minutes": 0,
+        "total_time": 600,
+        "applications": [
+            {
+                "name": "All Games",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "Instagram",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "TikTok",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "Snapchat",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "Twitch",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            }
+        ],
+        "recorded_time": 600,
+        "remaining_time": 0
+    },
+    "Saturday": {
+        "day": "Saturday",
+        "total_hours": 10,
+        "total_minutes": 0,
+        "total_time": 600,
+        "applications": [
+            {
+                "name": "TikTok",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "Instagram",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "Other Social Media",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "Reddit",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "Temu",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            }
+        ],
+        "recorded_time": 600,
+        "remaining_time": 0
+    },
+    "Sunday": {
+        "day": "Sunday",
+        "total_hours": 10,
+        "total_minutes": 0,
+        "total_time": 600,
+        "applications": [
+            {
+                "name": "Instagram",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "Reddit",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "TikTok",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "All Games",
+                "hours": 2,
+                "minutes": 0,
+                "total_minutes": 120
+            },
+            {
+                "name": "Snapchat",
+                "hours": 1,
+                "minutes": 10,
+                "total_minutes": 70
+            }
+        ],
+        "recorded_time": 550,
+        "remaining_time": 50
+    }
+}

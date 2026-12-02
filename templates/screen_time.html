@@ -36,9 +36,9 @@
             <p class="error">{{ error }}</p>
         {% endif %}
 
-        <form method="POST">
+        <form action="{{ url_for('screen_time', day=day) }}" method="POST">
             <!-- Total daily screen time -->
-             <!-- Make sure to validate input; overall total minutes should not exceed 1440 (24 hrs * 60 mins)-->
+            <!-- Make sure to validate input; overall total minutes should not exceed 1440 (24 hrs * 60 mins)-->
             <section>
                 <h3>Total Daily Screen Time</h3>
                 <label for="total_hours">Hours:</label>
@@ -47,7 +47,7 @@
                        name="total_hours"
                        min="0"
                        max="24"
-                       value="{{ current.get('total_hours', 0) }}"
+                       value="0"
                        required>
 
                 <label for="total_minutes">Minutes:</label>
@@ -56,13 +56,12 @@
                        name="total_minutes"
                        min="0"
                        max="59"
-                       value="{{ current.get('total_minutes', 0) }}"
+                       value="0"
                        required>
             </section>
 
             <!-- Application inputs -->
             <section>
-            
                 <h3>Top 5 Most-Used Applications</h3>
 
                 {% for i in range(5) %}
@@ -117,6 +116,11 @@
                     {% endif %}
 
                 </button>
+
+                <!-- Skip button for testing -->
+                <a href="{{ url_for('skip_to_questionnaire') }}">
+                    Skip to Questionnaire (Testing)
+                </a>
 
             </div>
 

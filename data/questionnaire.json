@@ -1,0 +1,34 @@
+{
+    "biggest_responsibility": "Academic responsibilities",
+    "upcoming_deadlines": [
+        "Exams or quizzes",
+        "School assignments or projects"
+    ],
+    "deadline_timing": "Within 2\u20133 days",
+    "status": "Student",
+    "education_level": "Undergraduate",
+    "focus_areas": [
+        "Exercising or fitness",
+        "Developing professional skills",
+        "Pursuing hobbies"
+    ],
+    "interests": [
+        "Technology",
+        "Health and fitness",
+        "Science"
+    ],
+    "recommendations": {
+        "Short-form videos (under 2 minutes)": "1",
+        "Tutorials and learning resources": "2",
+        "Study techniques": "3",
+        "Fitness videos": "",
+        "Creative activities": ""
+    },
+    "essential_apps": [
+        "School or educational applications",
+        "Productivity applications",
+        "Social media applications"
+    ],
+    "reduction_goal": "3\u20135 hours",
+    "reason": "I want to become more productive."
+}

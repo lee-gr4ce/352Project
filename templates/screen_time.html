@@ -11,7 +11,7 @@
 </head>
 <body>
     <header>
-        <h1>refocus</h1>
+        <h1>ReFocus</h1>
     </header>
     <main>
         <!-- Navigation between days -->
@@ -36,9 +36,9 @@
             <p class="error">{{ error }}</p>
         {% endif %}
 
-        <form method="POST">
+        <form action="{{ url_for('screen_time', day=day) }}" method="POST">
             <!-- Total daily screen time -->
-             <!-- Make sure to validate input; overall total minutes should not exceed 1440 (24 hrs * 60 mins)-->
+            <!-- Make sure to validate input; overall total minutes should not exceed 1440 (24 hrs * 60 mins)-->
             <section>
                 <h3>Total Daily Screen Time</h3>
                 <label for="total_hours">Hours:</label>
@@ -47,7 +47,7 @@
                        name="total_hours"
                        min="0"
                        max="24"
-                       value="{{ current.get('total_hours', 0) }}"
+                       value="0"
                        required>
 
                 <label for="total_minutes">Minutes:</label>
@@ -56,13 +56,12 @@
                        name="total_minutes"
                        min="0"
                        max="59"
-                       value="{{ current.get('total_minutes', 0) }}"
+                       value="0"
                        required>
             </section>
 
             <!-- Application inputs -->
             <section>
-            
                 <h3>Top 5 Most-Used Applications</h3>
 
                 {% for i in range(5) %}
@@ -72,19 +71,20 @@
                             <label>Application:</label>
                             <select name="app_name" required>
 
+                                <!-- Applications are sorted by category listed in the applications dictionary -->
+
                                 <option value="">Select an application</option>
                                 {% for category in applications %}
                                     <optgroup label="{{ category }}">
                                         {% for app in applications[category] %}
                                             <option value="{{ app }}">{{ app }}</option>
                                         {% endfor %}
-
                                     </optgroup>
                                 {% endfor %}
                             </select>
 
                         <label>Hours:</label>
-
+                            <!-- REQUIRED INPUT FIELD-->
                         <input type="number"
                                name="app_hours"
                                min="0"
@@ -118,6 +118,11 @@
 
                 </button>
 
+                <!-- Skip button for testing -->
+                <a href="{{ url_for('skip_to_questionnaire') }}">
+                    Skip to Questionnaire (Testing)
+                </a>
+
             </div>
 
         </form>
@@ -125,7 +130,7 @@
     </main>
 
     <footer>
-        <p> Copyright &copy; refocus</p>
+        <p> Copyright &copy; ReFocus</p>
     </footer>
 
 </body>

@@ -36,7 +36,7 @@
             <p class="error">{{ error }}</p>
         {% endif %}
 
-        <form action="{{ url_for('screen_time', day=day) }}" method="POST">
+        <form id="screen-time-form" action="{{ url_for('screen_time', day=day) }}" method="POST">
             <!-- Total daily screen time -->
             <!-- Make sure to validate input; overall total minutes should not exceed 1440 (24 hrs * 60 mins)-->
             <section>
@@ -89,6 +89,7 @@
                                name="app_hours"
                                min="0"
                                max="24"
+                               value="0"
                                required>
 
                         <label>Minutes:</label>
@@ -97,6 +98,7 @@
                                name="app_minutes"
                                min="0"
                                max="59"
+                               value="0"
                                required>
 
                     </div>
@@ -132,7 +134,56 @@
     <footer>
         <p> Copyright &copy; ReFocus</p>
     </footer>
+    <script>
+        document.getElementById("screen-time-form").addEventListener("submit", function(event) {
 
+            // Clear previous error message
+            const error = document.getElementById("validation-error");
+            error.textContent = "";
+
+            // Calculate total daily screen time
+            const totalHours = Number(document.getElementById("total_hours").value);
+            const totalMinutes = Number(document.getElementById("total_minutes").value);
+
+            const totalTime = totalHours * 60 + totalMinutes;
+
+            // Retrieve application inputs
+            const appNames = document.getElementsByName("app_name");
+            const appHours = document.getElementsByName("app_hours");
+            const appMinutes = document.getElementsByName("app_minutes");
+
+            let recordedTime = 0;
+            let selectedApps = [];
+
+            // Calculate combined application usage
+            for (let i = 0; i < 5; i++) {
+
+                recordedTime += Number(appHours[i].value) * 60
+                            + Number(appMinutes[i].value);
+
+                selectedApps.push(appNames[i].value);
+            }
+
+            // Validate total daily screen time
+            if (totalTime > 1440) {
+                event.preventDefault();
+                error.textContent = "Daily screen time cannot exceed 24 hours.";
+            }
+
+            // Validate duplicate applications
+            else if (new Set(selectedApps).size !== selectedApps.length) {
+                event.preventDefault();
+                error.textContent = "Please do not select the same application more than once.";
+            }
+
+            // Validate combined application usage
+            else if (recordedTime > totalTime) {
+                event.preventDefault();
+                error.textContent = "Application usage cannot exceed total daily screen time.";
+            }
+
+        });
+    </script>
 </body>
 
 </html>

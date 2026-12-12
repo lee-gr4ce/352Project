@@ -1,34 +1,64 @@
 {
-    "biggest_responsibility": "Academic responsibilities",
-    "upcoming_deadlines": [
-        "Exams or quizzes",
-        "School assignments or projects"
-    ],
-    "deadline_timing": "Within 2\u20133 days",
-    "status": "Student",
-    "education_level": "Undergraduate",
-    "focus_areas": [
-        "Exercising or fitness",
-        "Developing professional skills",
-        "Pursuing hobbies"
-    ],
-    "interests": [
-        "Technology",
-        "Health and fitness",
-        "Science"
-    ],
-    "recommendations": {
-        "Short-form videos (under 2 minutes)": "1",
-        "Tutorials and learning resources": "2",
-        "Study techniques": "3",
-        "Fitness videos": "",
-        "Creative activities": ""
+    "grace": {
+        "biggest_responsibility": "Academic responsibilities",
+        "upcoming_deadlines": [
+            "Exams or quizzes"
+        ],
+        "deadline_timing": "Within 24 hours",
+        "status": "Student",
+        "education_level": "High school or below",
+        "focus_areas": [
+            "Studying or learning",
+            "Exercising or fitness",
+            "Developing professional skills"
+        ],
+        "interests": [
+            "Business",
+            "Technology",
+            "Health and fitness"
+        ],
+        "recommendations": {
+            "Short-form videos (under 2 minutes)": "1",
+            "Tutorials and learning resources": "2",
+            "Study techniques": "3",
+            "Fitness videos": "",
+            "Creative activities": ""
+        },
+        "essential_apps": [
+            "School or educational applications"
+        ],
+        "reduction_goal": "1\u20132 hours",
+        "reason": "I spend too much time scrolling."
     },
-    "essential_apps": [
-        "School or educational applications",
-        "Productivity applications",
-        "Social media applications"
-    ],
-    "reduction_goal": "3\u20135 hours",
-    "reason": "I want to become more productive."
+    "rin": {
+        "biggest_responsibility": "Academic responsibilities",
+        "upcoming_deadlines": [
+            "Work-related deadlines"
+        ],
+        "deadline_timing": "Within a month",
+        "status": "Both a student and employed",
+        "education_level": "High school or below",
+        "focus_areas": [
+            "Exercising or fitness",
+            "Developing professional skills",
+            "Spending time with family and friends"
+        ],
+        "interests": [
+            "Technology",
+            "Health and fitness",
+            "Science"
+        ],
+        "recommendations": {
+            "Short-form videos (under 2 minutes)": "1",
+            "Tutorials and learning resources": "2",
+            "Study techniques": "3",
+            "Fitness videos": "",
+            "Creative activities": ""
+        },
+        "essential_apps": [
+            "Communication applications"
+        ],
+        "reduction_goal": "More than 10 hours",
+        "reason": "I spend too much time scrolling."
+    }
 }

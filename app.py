@@ -184,12 +184,25 @@ def screen_time(day):
         return redirect(url_for("screen_time", day="Monday"))
     day_index = days.index(day)
 
+    # Get the logged-in username
+    username = session["username"]
+
     # Load previously saved information
     screen_time_data = load_data(SCREEN_TIME_FILE)
-    current = screen_time_data.get(day, {})
+
+    # Create a dictionary for the user if one does not exist for data storage
+    if username not in screen_time_data:
+        screen_time_data[username] = {}
+
+    # Retrieve the user's saved information for the current day
+    current = screen_time_data[username].get(day, {})
 
     # Process submitted screen-time information
     if request.method == "POST":
+        # TESTING TO ENSURE DATA IS BEING SAVED AND RETRIEVED CORRECTLY
+        print("Screen time POST received")
+        print("Username:", username)
+        print("Day:", day)
 
         try:
             # Get total daily screen time
@@ -262,9 +275,14 @@ def screen_time(day):
                     current=current,
                     error="Please do not select the same application more than once."
                 )
-
+            # DATA SAVING AND RETRIEVAL TESTING
+            print("Total daily screen time:", total_time)
+            print("Combined application usage:", recorded_time)
+            
             # Check application usage against total screen time
             if recorded_time > total_time:
+
+                print("ERROR: Application usage exceeds total screen time")
                 return render_template(
                     "screen_time.html",
                     day=day,
@@ -272,11 +290,11 @@ def screen_time(day):
                     day_index=day_index,
                     applications=applications,
                     current=current,
-                    error="Application usage cannot exceed total daily screen time."
+                    error=f"Your combined application usage is {recorded_time} minutes, but your total daily screen time is only {total_time} minutes."
                 )
 
-            # Save the day's information
-            screen_time_data[day] = {
+            # Save the day's information for the logged-in user
+            screen_time_data[username][day] = {
                 "day": day,
                 "total_hours": total_hours,
                 "total_minutes": total_minutes,
@@ -287,6 +305,18 @@ def screen_time(day):
             }
 
             save_data(SCREEN_TIME_FILE, screen_time_data)
+           
+            # TESTING TO CONFIRM DATA IS SAVED
+            print("Saved day:", day)
+            print("Saved user:", username)
+            print("File location:", Path(SCREEN_TIME_FILE).resolve())
+
+            # TESTING LOGIC FOR SKIP BUTTON
+            action = request.form.get("action") # Check which button the user clicked
+
+            # Skip remaining days after saving current day
+            if action == "skip":
+                return redirect(url_for("questionnaire"))
 
             # Move to the next day
             if day_index < 6:
@@ -325,11 +355,24 @@ def screen_time(day):
 @app.route("/skip-to-questionnaire")
 def skip_to_questionnaire():
     return redirect(url_for("questionnaire"))
+
 # Questionnaire page
 @app.route("/questionnaire", methods=["GET", "POST"])
 def questionnaire():
 
+    # Check if the user is logged in
+    if "username" not in session:
+        return redirect(url_for("home"))
+
+    # Get the logged-in username
+    username = session["username"]
+
+    # Load existing questionnaire data
+    questionnaire_data = load_data(QUESTIONNAIRE_FILE)
+
     if request.method == "POST":
+        print("POST request received") # TEST TO CONFIRM FORM SUBMISSION
+        print("Logged-in user:", username)
 
         upcoming_deadlines = request.form.getlist("upcoming_deadlines")
         focus_areas = request.form.getlist("focus_areas")
@@ -440,9 +483,13 @@ def questionnaire():
             "reason": request.form.get("reason")
         }
 
-        save_data(QUESTIONNAIRE_FILE, answers)
+        # Store questionnaire answers under the logged-in username
+        questionnaire_data[username] = answers
 
-        # Return to Monday for now
+        # Save all questionnaire data
+        save_data(QUESTIONNAIRE_FILE, questionnaire_data)
+
+        # Return to completion page
         return render_template("complete.html")
 
     return render_template("questionnaire.html", error=None)

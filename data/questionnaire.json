@@ -1,12 +1,12 @@
 {
     "grace": {
-        "biggest_responsibility": "Academic responsibilities",
+        "biggest_responsibility": "Work or career responsibilities",
         "upcoming_deadlines": [
-            "Exams or quizzes"
+            "School assignments or projects"
         ],
-        "deadline_timing": "Within 24 hours",
-        "status": "Student",
-        "education_level": "High school or below",
+        "deadline_timing": "Within 2\u20133 days",
+        "status": "Both a student and employed",
+        "education_level": "Undergraduate",
         "focus_areas": [
             "Studying or learning",
             "Exercising or fitness",
@@ -25,10 +25,10 @@
             "Creative activities": ""
         },
         "essential_apps": [
-            "School or educational applications"
+            "Communication applications"
         ],
-        "reduction_goal": "1\u20132 hours",
-        "reason": "I spend too much time scrolling."
+        "reduction_goal": "3\u20135 hours",
+        "reason": "I get distracted from school or work."
     },
     "rin": {
         "biggest_responsibility": "Academic responsibilities",

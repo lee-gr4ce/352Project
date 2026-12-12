@@ -47,7 +47,7 @@
                        name="total_hours"
                        min="0"
                        max="24"
-                       value="0"
+                       value="{{ request.form.get('total_hours', '0') }}"
                        required>
 
                 <label for="total_minutes">Minutes:</label>
@@ -56,13 +56,18 @@
                        name="total_minutes"
                        min="0"
                        max="59"
-                       value="0"
+                       value="{{ request.form.get('total_minutes', '0') }}"
                        required>
             </section>
 
             <!-- Application inputs -->
             <section>
                 <h3>Top 5 Most-Used Applications</h3>
+
+                <!-- Retrieve previously submitted inputs -->
+                {% set submitted_apps = request.form.getlist('app_name') %}
+                {% set submitted_hours = request.form.getlist('app_hours') %}
+                {% set submitted_minutes = request.form.getlist('app_minutes') %}
 
                 {% for i in range(5) %}
 
@@ -77,7 +82,12 @@
                                 {% for category in applications %}
                                     <optgroup label="{{ category }}">
                                         {% for app in applications[category] %}
-                                            <option value="{{ app }}">{{ app }}</option>
+                                            <option value="{{ app }}"
+                                                {% if i < submitted_apps|length and submitted_apps[i] == app %}
+                                                    selected
+                                                {% endif %}>
+                                                {{ app }}
+                                            </option>
                                         {% endfor %}
                                     </optgroup>
                                 {% endfor %}
@@ -89,7 +99,7 @@
                                name="app_hours"
                                min="0"
                                max="24"
-                               value="0"
+                               value="{{ submitted_hours[i] if i < submitted_hours|length else '0' }}"
                                required>
 
                         <label>Minutes:</label>
@@ -98,7 +108,7 @@
                                name="app_minutes"
                                min="0"
                                max="59"
-                               value="0"
+                               value="{{ submitted_minutes[i] if i < submitted_minutes|length else '0' }}"
                                required>
 
                     </div>

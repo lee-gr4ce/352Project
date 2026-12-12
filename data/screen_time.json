@@ -40,5 +40,47 @@
             "recorded_time": 200,
             "remaining_time": 40
         }
+    },
+    "rin": {
+        "Monday": {
+            "day": "Monday",
+            "total_hours": 3,
+            "total_minutes": 0,
+            "total_time": 180,
+            "applications": [
+                {
+                    "name": "TikTok",
+                    "hours": 1,
+                    "minutes": 0,
+                    "total_minutes": 60
+                },
+                {
+                    "name": "Facebook",
+                    "hours": 0,
+                    "minutes": 30,
+                    "total_minutes": 30
+                },
+                {
+                    "name": "All Games",
+                    "hours": 0,
+                    "minutes": 30,
+                    "total_minutes": 30
+                },
+                {
+                    "name": "YouTube",
+                    "hours": 0,
+                    "minutes": 30,
+                    "total_minutes": 30
+                },
+                {
+                    "name": "Messages",
+                    "hours": 0,
+                    "minutes": 30,
+                    "total_minutes": 30
+                }
+            ],
+            "recorded_time": 180,
+            "remaining_time": 0
+        }
     }
 }

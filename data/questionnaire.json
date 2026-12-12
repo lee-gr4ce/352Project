@@ -33,13 +33,13 @@
     "rin": {
         "biggest_responsibility": "Academic responsibilities",
         "upcoming_deadlines": [
-            "Work-related deadlines"
+            "Exams or quizzes"
         ],
-        "deadline_timing": "Within a month",
+        "deadline_timing": "Within a week",
         "status": "Both a student and employed",
         "education_level": "High school or below",
         "focus_areas": [
-            "Exercising or fitness",
+            "Studying or learning",
             "Developing professional skills",
             "Spending time with family and friends"
         ],
@@ -56,9 +56,9 @@
             "Creative activities": ""
         },
         "essential_apps": [
-            "Communication applications"
+            "Work-related applications"
         ],
-        "reduction_goal": "More than 10 hours",
-        "reason": "I spend too much time scrolling."
+        "reduction_goal": "6\u201310 hours",
+        "reason": "I get distracted from school or work."
     }
 }

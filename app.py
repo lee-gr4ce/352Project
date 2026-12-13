@@ -97,7 +97,264 @@ def save_data(filename, data):
     with open(filename, "w", encoding="utf-8") as file:
         json.dump(data, file, indent=4)
 
+# Create personalized recommendations
+def create_recommendations():
 
+   # Load saved information
+   screen_time_data = load_data(SCREEN_TIME_FILE)
+   questionnaire_data = load_data(QUESTIONNAIRE_FILE)
+
+   # Calculate total weekly screen time and app usage
+   weekly_total = 0
+   app_totals = {}
+   category_totals = {}
+
+   for day_data in screen_time_data.values():
+       weekly_total += day_data.get("total_time", 0)
+
+       for app in day_data.get("applications", []):
+           name = app["name"]
+           minutes = app.get("total_minutes", 0)
+           app_totals[name] = app_totals.get(name, 0) + minutes
+
+   # Organize application usage by category
+   for category, app_list in applications.items():
+
+       category_totals[category] = sum(
+           app_totals.get(name, 0) for name in app_list
+       )
+
+   # Find the five most-used applications
+   top_apps = sorted(
+       app_totals.items(),
+       key=lambda item: item[1],
+       reverse=True
+   )[:5]
+
+   # Create personalized suggestions
+   tips = []
+
+   if top_apps:
+       top_app = top_apps[0][0]
+       tips.append(
+           f"You spend the most time on {top_app}. "
+           "Try setting a daily time limit for this application."
+       )
+
+   # Give suggestions based on the most-used category
+   if category_totals and max(category_totals.values()) > 0:
+
+       top_category = max(
+           category_totals,
+           key=category_totals.get
+       )
+
+       category_tips = {
+           "Social Media": "Try setting specific times to check social media instead of opening it throughout the day.",
+           "Gaming": "Try planning gaming sessions ahead of time to balance entertainment with other activities.",
+           "Entertainment": "Consider setting a limit for streaming and entertainment applications.",
+           "Shopping": "Try turning off shopping notifications to reduce unnecessary app usage.",
+           "Communication": "Set aside specific times to check non-urgent messages.",
+           "Education": "Balance educational screen time with offline activities.",
+           "Productivity": "Set specific times for productive tasks and take regular breaks.",
+           "Other": "Review your application usage and identify which activities you can reduce."
+       }
+       tips.append(category_tips.get(top_category, ""))
+
+   # Give suggestions based on the user's focus areas
+   focus_tips = {
+       "Studying or learning": "Schedule dedicated study sessions and keep distracting applications closed.",
+       "Exercising or fitness": "Set aside time for exercise and consider keeping your phone away during workouts.",
+       "Developing professional skills": "Use some of your available screen time for career development and learning.",
+       "Spending time with family and friends": "Try creating phone-free time when spending time with others.",
+       "Pursuing hobbies": "Set aside time for offline hobbies and activities.",
+       "Resting and relaxing": "Create time to relax without constantly checking your phone."
+   }
+
+   focus_areas = questionnaire_data.get("focus_areas", [])
+
+   for focus in focus_areas:
+       if focus in focus_tips:
+           tips.append(focus_tips[focus])
+
+   # Create personalized time allocation suggestions
+   time_allocation = {
+       "Studying or learning": "Use your saved time to study, review notes, or learn something new.",
+       "Exercising or fitness": "Set aside time for workouts, walking, or other physical activities.",
+       "Developing professional skills": "Use your extra time to develop career skills.",
+       "Spending time with family and friends": "Plan phone-free activities with family and friends.",
+       "Pursuing hobbies": "Spend more time on hobbies such as reading, cooking, or creative activities.",
+       "Resting and relaxing": "Use some of your saved time to relax and rest."
+   }
+
+   allocation_suggestions = []
+
+   for focus in focus_areas:
+       if focus in time_allocation:
+           allocation_suggestions.append({
+               "area": focus,
+               "suggestion": time_allocation[focus]
+           })
+
+   # Create educational resource suggestions based on interests
+   interest_resources = {
+       "Business": [
+           "Introduction to Business and Entrepreneurship",
+           "Understanding Marketing and Finance"
+       ],
+       "Technology": [
+           "Introduction to Technology and Programming",
+           "Understanding Artificial Intelligence"
+       ],
+       "Health and fitness": [
+           "Healthy Habits and Daily Exercise",
+           "Understanding Nutrition and Wellness"
+       ],
+       "Science": [
+           "Introduction to Scientific Discoveries",
+           "Exploring Everyday Science"
+       ],
+       "Language learning": [
+           "Building Vocabulary in a New Language",
+           "Practicing Everyday Conversations"
+       ],
+       "Arts": [
+           "Exploring Art and Creativity",
+           "Introduction to Drawing and Design"
+       ],
+       "Personal development": [
+           "Building Better Daily Habits",
+           "Time Management and Productivity"
+       ]
+   }
+
+   # Read the user's preferred recommendation types
+   recommendation_type_fields = {
+       "recommendation_short_videos": "Short-form videos (under 2 minutes)",
+       "recommendation_tutorials": "Tutorials and learning resources",
+       "recommendation_study": "Study techniques",
+       "recommendation_fitness": "Fitness videos",
+       "recommendation_creative": "Creative activities"
+   }
+
+   saved_rankings = questionnaire_data.get("recommendations", {})
+   preferred_types = []
+   for field, label in recommendation_type_fields.items():
+       rank = saved_rankings.get(field)
+       if rank:
+           preferred_types.append((int(rank), label))
+
+   # Sort recommendation types by the user's ranking
+   preferred_types.sort(key=lambda item: item[0])
+
+   # Use the user's first preference
+   preferred_format = (
+       preferred_types[0][1]
+       if preferred_types
+       else "Learning resource"
+   )
+
+   # Create educational resources based on selected interests
+   educational_resources = []
+
+   for interest in questionnaire_data.get("interests", []):
+       resources = interest_resources.get(interest, [])
+       for resource in resources:
+           educational_resources.append({
+               "interest": interest,
+               "title": resource,
+               "type": preferred_format
+           })
+
+   # Return all recommendation information
+   return {
+       "weekly_total": weekly_total,
+       "top_apps": top_apps,
+       "tips": tips,
+       "reduction_goal": questionnaire_data.get("reduction_goal", ""),
+       "focus_areas": focus_areas,
+       "allocation_suggestions": allocation_suggestions,
+       "educational_resources": educational_resources
+   }
+
+# Dashboard and analytics page
+@app.route("/dashboard")
+def dashboard():
+
+   # Load saved screen-time information
+   screen_time_data = load_data(SCREEN_TIME_FILE)
+
+   # Calculate daily screen time, weekly total, and app usage
+   daily_totals = []
+   weekly_total = 0
+   app_totals = {}
+   category_totals = {}
+
+   for day in days:
+       day_data = screen_time_data.get(day, {})
+       daily_minutes = day_data.get("total_time", 0)
+
+       daily_totals.append({
+           "day": day,
+           "minutes": daily_minutes
+       })
+
+       weekly_total += daily_minutes
+
+
+       for app in day_data.get("applications", []):
+           name = app.get("name", "Unknown")
+           minutes = app.get("total_minutes", 0)
+           app_totals[name] = app_totals.get(name, 0) + minutes
+
+   # Calculate the average using days that have been entered
+   completed_days = sum(
+       1 for day in days if day in screen_time_data
+   )
+
+   daily_average = (
+       weekly_total / completed_days if completed_days > 0 else 0
+   )
+
+   # Organize app usage by category
+   for category, app_list in applications.items():
+       category_totals[category] = sum(
+           app_totals.get(name, 0) for name in app_list
+       )
+
+   # Find the five most-used applications
+   top_apps = sorted(
+       app_totals.items(),
+       key=lambda item: item[1],
+       reverse=True
+   )[:5]
+
+   # Find the largest daily value for the bar chart
+   max_daily_minutes = max(
+       [item["minutes"] for item in daily_totals] + [1]
+   )
+
+   return render_template(
+       "dashboard.html",
+       daily_totals=daily_totals,
+       weekly_total=weekly_total,
+       daily_average=daily_average,
+       completed_days=completed_days,
+       top_apps=top_apps,
+       category_totals=category_totals,
+       max_daily_minutes=max_daily_minutes
+   )
+
+# Recommendations page
+@app.route("/recommendations")
+def recommendations():
+
+   recommendation_data = create_recommendations()
+
+   return render_template(
+       "recommendations.html",
+       data=recommendation_data
+   )
 # Starting page
 @app.route("/", methods=["GET", "POST"])
 def home():
@@ -373,74 +630,65 @@ def questionnaire():
     if request.method == "POST":
         print("POST request received") # TEST TO CONFIRM FORM SUBMISSION
         print("Logged-in user:", username)
-
+       
+       # Get submitted answers
         upcoming_deadlines = request.form.getlist("upcoming_deadlines")
         focus_areas = request.form.getlist("focus_areas")
         interests = request.form.getlist("interests")
         essential_apps = request.form.getlist("essential_apps")
 
-        # Validate required questions
-        required_fields = [
-            "biggest_responsibility",
-            "status",
-            "reduction_goal",
-            "reason"
-        ]
+        # Store all errors by question
+        errors = {}
 
-        for field in required_fields:
+        # Validate required questions
+        required_fields = {
+            "biggest_responsibility": "Please select your primary responsibility.",
+            "status": "Please select your current status.",
+            "reduction_goal": "Please select your reduction goal.",
+            "reason": "Please select your main reason."
+        }
+
+        for field, message in required_fields.items():
             if not request.form.get(field):
-                return render_template(
-                    "questionnaire.html",
-                    error="Please answer all required questions."
-                )
+                errors[field] = message
 
         # Validate Question 2
-        if not upcoming_deadlines:
-            return render_template(
-                "questionnaire.html",
-                error="Please answer Question 2."
-            )
-
         no_deadlines = "No upcoming deadlines or responsibilities"
 
-        if no_deadlines in upcoming_deadlines and len(upcoming_deadlines) > 1:
-            return render_template(
-                "questionnaire.html",
-                error="Select the no-upcoming-deadlines option by itself."
-            )
+        if not upcoming_deadlines:
+            errors["upcoming_deadlines"] = "Please select at least one option."
+
+        elif no_deadlines in upcoming_deadlines and len(upcoming_deadlines) > 1:
+            errors["upcoming_deadlines"] = "Select the no-upcoming-deadlines option by itself."
+
 
         # Validate Question 3
         deadline_timing = request.form.get("deadline_timing")
 
-        if no_deadlines not in upcoming_deadlines and not deadline_timing:
-            return render_template(
-                "questionnaire.html",
-                error="Please answer Question 3."
-            )
+        if upcoming_deadlines and no_deadlines not in upcoming_deadlines and not deadline_timing:
+            errors["deadline_timing"] = "Please select when your next deadline is."
+
 
         # Validate Question 4
         status = request.form.get("status")
         education_level = request.form.get("education_level")
 
         if status in ["Student", "Both a student and employed"] and not education_level:
-            return render_template(
-                "questionnaire.html",
-                error="Please select your education level."
-            )
+            errors["education_level"] = "Please select your education level."
+
+        elif status in ["Employed", "Self-employed", "Neither"]:
+            if education_level and education_level != "Not applicable":
+                errors["education_level"] = "Please select Not applicable if you are not currently a student."
 
         # Validate Question 5
         if len(focus_areas) != 3:
-            return render_template(
-                "questionnaire.html",
-                error="Please select exactly 3 areas in Question 5."
-            )
+            errors["focus_areas"] = "Please select exactly 3 areas."
+
 
         # Validate Question 6
         if len(interests) != 3:
-            return render_template(
-                "questionnaire.html",
-                error="Please select exactly 3 topics in Question 6."
-            )
+            errors["interests"] = "Please select exactly 3 topics."
+
 
         # Get Question 7 rankings
         recommendations = {
@@ -455,19 +703,20 @@ def questionnaire():
             rank for rank in recommendations.values() if rank
         ]
 
+        # Validate Question 7
         if len(selected_ranks) != 3 or set(selected_ranks) != {"1", "2", "3"}:
-            return render_template(
-                "questionnaire.html",
-                error="Please rank exactly 3 recommendation types as 1st, 2nd, and 3rd."
-            )
+            errors["recommendations"] = "Please rank exactly 3 recommendation types. Use each rank once."
+
 
         # Validate Question 8
         if not essential_apps:
+            errors["essential_apps"] = "Please select at least one option."
+        # Display all validation errors
+        if errors:
             return render_template(
                 "questionnaire.html",
-                error="Please select at least one option in Question 8."
+                errors=errors
             )
-
         # Save questionnaire answers
         answers = {
             "biggest_responsibility": request.form.get("biggest_responsibility"),
@@ -492,7 +741,7 @@ def questionnaire():
         # Return to completion page
         return render_template("complete.html")
 
-    return render_template("questionnaire.html", error=None)
+    return render_template("questionnaire.html", errors={})
 
 # Run the Flask application
 if __name__ == "__main__":

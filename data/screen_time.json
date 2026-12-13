@@ -2,10 +2,16 @@
     "grace": {
         "Monday": {
             "day": "Monday",
-            "total_hours": 4,
+            "total_hours": 3,
             "total_minutes": 0,
-            "total_time": 240,
+            "total_time": 180,
             "applications": [
+                {
+                    "name": "Facebook",
+                    "hours": 1,
+                    "minutes": 0,
+                    "total_minutes": 60
+                },
                 {
                     "name": "Instagram",
                     "hours": 1,
@@ -13,32 +19,26 @@
                     "total_minutes": 60
                 },
                 {
-                    "name": "TikTok",
-                    "hours": 1,
-                    "minutes": 0,
-                    "total_minutes": 60
-                },
-                {
-                    "name": "Snapchat",
+                    "name": "YouTube",
                     "hours": 0,
                     "minutes": 20,
                     "total_minutes": 20
                 },
                 {
-                    "name": "Netflix",
+                    "name": "All Games",
                     "hours": 0,
-                    "minutes": 40,
-                    "total_minutes": 40
+                    "minutes": 20,
+                    "total_minutes": 20
                 },
                 {
-                    "name": "Gmail",
+                    "name": "Other",
                     "hours": 0,
                     "minutes": 20,
                     "total_minutes": 20
                 }
             ],
-            "recorded_time": 200,
-            "remaining_time": 40
+            "recorded_time": 180,
+            "remaining_time": 0
         }
     },
     "rin": {

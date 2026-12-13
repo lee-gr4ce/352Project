@@ -16,10 +16,12 @@
         Please answer these questions so we can create personalized screen-time recommendations for you.
     </p>
 
-    <form action="{{ url_for('questionnaire') }}" method="POST">
+    <form action="{{ url_for('questionnaire') }}" method="POST" nonvalidate>
 
-        {% if error %}
-            <p>{{ error }}</p>
+        {% if errors %}
+            <p class="error">
+                Please correct the {{ errors|length }} error(s) below.
+            </p>
         {% endif %}
 
 
@@ -42,7 +44,11 @@
             </label><br>
 
         {% endfor %}
-
+        
+        <!-- Display inline error -->
+        {% if errors.get('biggest_responsibility') %}
+            <p class="error">{{ errors['biggest_responsibility'] }}</p>
+        {% endif %}
 
         <h3>2. Do you have any upcoming deadlines or important responsibilities?</h3>
 
@@ -64,6 +70,9 @@
 
         {% endfor %}
 
+        {% if errors.get('upcoming_deadlines') %}
+            <p class="error">{{ errors['upcoming_deadlines'] }}</p>
+        {% endif %}
 
         <h3>3. When is your next upcoming deadline?</h3>
 
@@ -87,6 +96,9 @@
 
         {% endfor %}
 
+        {% if errors.get('deadline_timing') %}
+        <p class="error">{{ errors['deadline_timing'] }}</p>
+        {% endif %}
 
         <h3>4. Which best describes your current status?</h3>
 
@@ -110,13 +122,18 @@
 
         {% endfor %}
 
+        {% if errors.get('status') %}
+            <p class="error">{{ errors['status'] }}</p>
+        {% endif %}
+        
         <p>What is your current education level, if applicable?</p>
 
         {% for option in [
             "High school or below",
             "Undergraduate",
             "Master's",
-            "Doctorate"
+            "Doctorate",
+            "Not applicable"
         ] %}
 
             <label>
@@ -132,6 +149,9 @@
 
         {% endfor %}
 
+        {% if errors.get('education_level') %}
+            <p class="error">{{ errors['education_level'] }}</p>
+        {% endif %}
 
         <h3>5. Which areas would you like to dedicate more time to?</h3>
 
@@ -158,6 +178,9 @@
 
         {% endfor %}
 
+        {% if errors.get('focus_areas') %}
+            <p class="error">{{ errors['focus_areas'] }}</p>
+        {% endif %}
 
         <h3>6. Which topics most closely align with your responsibilities?</h3>
 
@@ -185,6 +208,9 @@
 
         {% endfor %}
 
+        {% if errors.get('interests') %}
+            <p class="error">{{ errors['interests'] }}</p>
+        {% endif %}
 
         <h3>7. What types of recommendations would you prefer?</h3>
 
@@ -223,6 +249,9 @@
 
         {% endfor %}
 
+        {% if errors.get('recommendations') %}
+            <p class="error">{{ errors['recommendations'] }}</p>
+        {% endif %}
 
         <h3>8. Which applications do you need for your daily responsibilities?</h3>
 
@@ -248,6 +277,9 @@
 
         {% endfor %}
 
+        {% if errors.get('essential_apps') %}
+            <p class="error">{{ errors['essential_apps'] }}</p>
+        {% endif %}
 
         <h3>9. How much screen time would you ideally like to reduce each week?</h3>
 
@@ -272,6 +304,9 @@
 
         {% endfor %}
 
+        {% if errors.get('reduction_goal') %}
+            <p class="error">{{ errors['reduction_goal'] }}</p>
+        {% endif %}
 
         <h3>10. What is your main reason for wanting to reduce your screen time?</h3>
 
@@ -297,6 +332,9 @@
 
         {% endfor %}
 
+        {% if errors.get('reason') %}
+            <p class="error">{{ errors['reason'] }}</p>
+        {% endif %}
 
         <br>
 

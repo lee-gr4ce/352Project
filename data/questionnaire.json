@@ -1,21 +1,21 @@
 {
     "grace": {
-        "biggest_responsibility": "Work or career responsibilities",
+        "biggest_responsibility": "Academic responsibilities",
         "upcoming_deadlines": [
-            "School assignments or projects"
+            "Job interviews"
         ],
         "deadline_timing": "Within 2\u20133 days",
-        "status": "Both a student and employed",
-        "education_level": "Undergraduate",
+        "status": "Self-employed",
+        "education_level": "Not applicable",
         "focus_areas": [
-            "Studying or learning",
-            "Exercising or fitness",
-            "Developing professional skills"
+            "Developing professional skills",
+            "Spending time with family and friends",
+            "Pursuing hobbies"
         ],
         "interests": [
-            "Business",
-            "Technology",
-            "Health and fitness"
+            "Health and fitness",
+            "Science",
+            "Language learning"
         ],
         "recommendations": {
             "Short-form videos (under 2 minutes)": "1",
@@ -25,10 +25,10 @@
             "Creative activities": ""
         },
         "essential_apps": [
-            "Communication applications"
+            "Financial applications"
         ],
-        "reduction_goal": "3\u20135 hours",
-        "reason": "I get distracted from school or work."
+        "reduction_goal": "6\u201310 hours",
+        "reason": "I spend too much time scrolling."
     },
     "rin": {
         "biggest_responsibility": "Academic responsibilities",

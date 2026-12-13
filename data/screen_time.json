@@ -133,34 +133,70 @@
             "total_time": 600,
             "applications": [
                 {
-                    "name": "TikTok",
+                    "name": "Pinterest",
+                    "selection": "Other Social Media",
+                    "custom_name": "Pinterest",
+                    "is_custom": true,
+                    "category": "Social Media",
                     "hours": 1,
                     "minutes": 0,
-                    "total_minutes": 60
+                    "total_minutes": 60,
+                    "purposes": {
+                        "Education / Learning": 100,
+                        "Entertainment / Relaxation": 0,
+                        "Socializing / Communication": 0,
+                        "Work / Productivity": 0,
+                        "Other": 0
+                    },
+                    "purpose": null
                 },
                 {
-                    "name": "Instagram",
+                    "name": "Line",
+                    "selection": "Other",
+                    "custom_name": "Line",
+                    "is_custom": true,
+                    "category": "Communication",
                     "hours": 1,
                     "minutes": 0,
-                    "total_minutes": 60
+                    "total_minutes": 60,
+                    "purposes": {},
+                    "purpose": null
                 },
                 {
-                    "name": "Facebook",
+                    "name": "Google Drive",
+                    "selection": "Google Drive",
+                    "custom_name": "",
+                    "is_custom": false,
+                    "category": "Productivity",
                     "hours": 1,
                     "minutes": 0,
-                    "total_minutes": 60
+                    "total_minutes": 60,
+                    "purposes": {},
+                    "purpose": null
                 },
                 {
-                    "name": "Snapchat",
+                    "name": "Temu",
+                    "selection": "Temu",
+                    "custom_name": "",
+                    "is_custom": false,
+                    "category": "Shopping",
                     "hours": 1,
                     "minutes": 0,
-                    "total_minutes": 60
+                    "total_minutes": 60,
+                    "purposes": {},
+                    "purpose": null
                 },
                 {
-                    "name": "X",
+                    "name": "Amazon",
+                    "selection": "Amazon",
+                    "custom_name": "",
+                    "is_custom": false,
+                    "category": "Shopping",
                     "hours": 6,
                     "minutes": 0,
-                    "total_minutes": 360
+                    "total_minutes": 360,
+                    "purposes": {},
+                    "purpose": null
                 }
             ],
             "recorded_time": 600,

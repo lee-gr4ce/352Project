@@ -521,13 +521,6 @@ def screen_time(day):
             app_hours = request.form.getlist("app_hours")
             app_minutes = request.form.getlist("app_minutes")
 
-            # Get purpose percentages
-            app_education = request.form.getlist("app_education")
-            app_entertainment = request.form.getlist("app_entertainment")
-            app_social = request.form.getlist("app_social")
-            app_work = request.form.getlist("app_work")
-            app_other = request.form.getlist("app_other")
-
             # Get custom application information
             custom_app_names = request.form.getlist("custom_app_name")
             custom_app_purposes = request.form.getlist("custom_app_purpose")
@@ -535,13 +528,6 @@ def screen_time(day):
             # Make sure all five application entries were submitted
             if not (
                 len(app_names) == 5
-                and len(app_hours) == 5
-                and len(app_minutes) == 5
-                and len(app_education) == 5
-                and len(app_entertainment) == 5
-                and len(app_social) == 5
-                and len(app_work) == 5
-                and len(app_other) == 5
                 and len(custom_app_names) == 5
                 and len(custom_app_purposes) == 5
             ):
@@ -549,20 +535,6 @@ def screen_time(day):
 
             selected_apps = []
             recorded_time = 0
-
-            # Applications that require purpose percentages
-            multifunctional_apps = [
-                "TikTok",
-                "Instagram",
-                "Facebook",
-                "Snapchat",
-                "X",
-                "Other Social Media",
-                "YouTube",
-                "Netflix",
-                "Disney+",
-                "Other Entertainment"
-            ]
 
             # Process each application
             for i in range(5):
@@ -635,50 +607,6 @@ def screen_time(day):
                 # Use the custom name as the displayed app name
                 display_name = custom_name if needs_custom_name else selection
 
-                # Store percentage breakdowns
-                purposes = {}
-
-                if selection in multifunctional_apps:
-
-                    purpose_values = {
-                        "Education / Learning": app_education[i],
-                        "Entertainment / Relaxation": app_entertainment[i],
-                        "Socializing / Communication": app_social[i],
-                        "Work / Productivity": app_work[i],
-                        "Other": app_other[i]
-                    }
-
-                    purpose_total = 0
-
-                    for purpose, value in purpose_values.items():
-
-                        percentage = int(value or 0)
-
-                        if not 0 <= percentage <= 100:
-                            raise ValueError
-
-                        purposes[purpose] = percentage
-                        purpose_total += percentage
-
-                    if app_total > 0 and purpose_total != 100:
-
-                        return render_template(
-                            "screen_time.html",
-                            day=day,
-                            days=days,
-                            day_index=day_index,
-                            applications=applications,
-                            current=current,
-                            error=(
-                                f"The purpose percentages for {display_name} "
-                                f"must add up to 100%. "
-                                f"You entered {purpose_total}%."
-                            )
-                        )
-
-                    if app_total == 0 and purpose_total != 0:
-                        raise ValueError
-
                 # Save the application
                 selected_apps.append({
                     "name": display_name,
@@ -689,7 +617,6 @@ def screen_time(day):
                     "hours": hours,
                     "minutes": minutes,
                     "total_minutes": app_total,
-                    "purposes": purposes,
                     "purpose": custom_purpose
                 })
 
@@ -909,6 +836,8 @@ def questionnaire():
             "interests": interests,
             "recommendations": recommendations,
             "essential_apps": essential_apps,
+            "social_education_percentage": request.form.get("social_education_percentage", ""),
+            "entertainment_education_percentage": request.form.get("entertainment_education_percentage", ""),
             "reduction_goal": request.form.get("reduction_goal"),
             "reason": request.form.get("reason")
         }

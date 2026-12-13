@@ -281,7 +281,49 @@
             <p class="error">{{ errors['essential_apps'] }}</p>
         {% endif %}
 
-        <h3>9. How much screen time would you ideally like to reduce each week?</h3>
+
+    <h3>9. What percentage of your Social Media usage is dedicated to educational purposes?</h3>
+
+    <p>If you do not use social media, you can leave this question blank.</p>
+
+        {% for option in [
+             "Less than 15%",
+            "16–49%",
+            "50–74%",
+            "75–100%"
+        ] %}
+            <label>
+                <input type="radio"
+                       name="social_education_percentage"
+                       value="{{ option }}"
+                       {% if form_data.get('social_education_percentage') == option %}
+                           checked
+                       {% endif %}>
+                {{ option }}
+            </label><br>
+        {% endfor %}
+
+    <h3>10. What percentage of your Entertainment usage is dedicated to educational purposes?</h3>
+
+    <p>If you do not use entertainment applications, you can leave this question blank.</p>
+
+        {% for option in [
+              "Less than 15%",
+              "16–49%",
+              "50–74%",
+              "75–100%"
+        ] %}
+            <label>
+                <input type="radio"
+                       name="entertainment_education_percentage"
+                       value="{{ option }}"
+                       {% if form_data.get('entertainment_education_percentage') == option %}
+                           checked
+                       {% endif %}>
+                {{ option }}
+            </label><br>
+        {% endfor %}
+        <h3>11. How much screen time would you ideally like to reduce each week?</h3>
 
         {% for option in [
             "1–2 hours",
@@ -308,7 +350,7 @@
             <p class="error">{{ errors['reduction_goal'] }}</p>
         {% endif %}
 
-        <h3>10. What is your main reason for wanting to reduce your screen time?</h3>
+        <h3>12. What is your main reason for wanting to reduce your screen time?</h3>
 
         {% for option in [
             "I spend too much time scrolling.",

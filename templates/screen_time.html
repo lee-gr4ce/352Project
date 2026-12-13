@@ -1,4 +1,3 @@
-
 <!-- Main page for collecting user screen time -->
 <!DOCTYPE html>
 <html lang="en">
@@ -82,19 +81,12 @@
                 {% set submitted_hours = request.form.getlist('app_hours') %}
                 {% set submitted_minutes = request.form.getlist('app_minutes') %}
 
-                {% set submitted_education = request.form.getlist('app_education') %}
-                {% set submitted_entertainment = request.form.getlist('app_entertainment') %}
-                {% set submitted_social = request.form.getlist('app_social') %}
-                {% set submitted_work = request.form.getlist('app_work') %}
-                {% set submitted_other = request.form.getlist('app_other') %}
-
                 {% set submitted_custom_names = request.form.getlist('custom_app_name') %}
                 {% set submitted_custom_purposes = request.form.getlist('custom_app_purpose') %}
 
                 {% for i in range(5) %}
 
                     {% set entry = saved_apps[i] if i < saved_apps|length else {} %}
-                    {% set saved_purposes = entry.get('purposes', {}) %}
 
                     {% if request.method == 'POST' %}
 
@@ -105,12 +97,6 @@
                         {% set custom_name = submitted_custom_names[i] if i < submitted_custom_names|length else '' %}
                         {% set custom_purpose = submitted_custom_purposes[i] if i < submitted_custom_purposes|length else '' %}
 
-                        {% set education = submitted_education[i] if i < submitted_education|length else '' %}
-                        {% set entertainment = submitted_entertainment[i] if i < submitted_entertainment|length else '' %}
-                        {% set social = submitted_social[i] if i < submitted_social|length else '' %}
-                        {% set work = submitted_work[i] if i < submitted_work|length else '' %}
-                        {% set other = submitted_other[i] if i < submitted_other|length else '' %}
-
                     {% else %}
 
                         {% set selected_app = entry.get('selection', entry.get('name', '')) %}
@@ -119,12 +105,6 @@
 
                         {% set hours = entry.get('hours', '') %}
                         {% set minutes = entry.get('minutes', '') %}
-
-                        {% set education = saved_purposes.get('Education / Learning', '') %}
-                        {% set entertainment = saved_purposes.get('Entertainment / Relaxation', '') %}
-                        {% set social = saved_purposes.get('Socializing / Communication', '') %}
-                        {% set work = saved_purposes.get('Work / Productivity', '') %}
-                        {% set other = saved_purposes.get('Other', '') %}
 
                     {% endif %}
 
@@ -229,74 +209,6 @@
 
                         </div>
 
-                        <!-- Purpose percentage breakdown -->
-                        <div class="purpose-breakdown"
-                             style="display: none;">
-
-                            <h4>How did you use this application today?</h4>
-
-                            <p>
-                                Estimate the percentage of time you spent
-                                on each activity. Your percentages must
-                                add up to 100%.
-                            </p>
-
-                            <label>Education / Learning (%):</label>
-
-                            <input type="number"
-                                   name="app_education"
-                                   class="purpose-time"
-                                   min="0"
-                                   max="100"
-                                   value="{{ education }}">
-
-                            <label>Entertainment / Relaxation (%):</label>
-
-                            <input type="number"
-                                   name="app_entertainment"
-                                   class="purpose-time"
-                                   min="0"
-                                   max="100"
-                                   value="{{ entertainment }}">
-
-                            <label>Socializing / Communication (%):</label>
-
-                            <input type="number"
-                                   name="app_social"
-                                   class="purpose-time"
-                                   min="0"
-                                   max="100"
-                                   value="{{ social }}">
-
-                            <label>Work / Productivity (%):</label>
-
-                            <input type="number"
-                                   name="app_work"
-                                   class="purpose-time"
-                                   min="0"
-                                   max="100"
-                                   value="{{ work }}">
-
-                            <label>Other (%):</label>
-
-                            <input type="number"
-                                   name="app_other"
-                                   class="purpose-time"
-                                   min="0"
-                                   max="100"
-                                   value="{{ other }}">
-
-                            <p class="purpose-total">
-                                Total allocated: <strong>0%</strong>
-                            </p>
-
-                            <p class="purpose-error"
-                               style="display: none; color: red;">
-                                Percentages must add up to 100%.
-                            </p>
-
-                        </div>
-
                     </div>
 
                 {% endfor %}
@@ -331,23 +243,8 @@
         <p>Copyright &copy; ReFocus</p>
     </footer>
 
-    <!-- Purpose breakdown functionality -->
+    <!-- Custom application functionality -->
     <script>
-
-        // Applications that require purpose percentages
-        const multifunctionalApps = [
-            "TikTok",
-            "Instagram",
-            "Facebook",
-            "Snapchat",
-            "X",
-            "Other Social Media",
-            "YouTube",
-            "Netflix",
-            "Disney+",
-            "Other Entertainment"
-        ];
-
         // Applications that need a custom name
         const customNameApps = [
             "Other Social Media",
@@ -355,221 +252,73 @@
             "Other Shopping"
         ];
 
-        // Identify which fields should appear
-        function updatePurposeSection(appEntry) {
-
+        // Show or hide custom application fields
+        function updateCustomSection(appEntry) {
             const select = appEntry.querySelector(".app-select");
-
             const selectedApp = select.value;
-
             const selectedOption = select.options[select.selectedIndex];
 
-            const category =
-                selectedOption.parentElement.tagName === "OPTGROUP"
-                    ? selectedOption.parentElement.label
-                    : "";
+            const category = selectedOption && selectedOption.parentElement.tagName === "OPTGROUP"
+                ? selectedOption.parentElement.label
+                : "";
 
-            const purposeSection =
-                appEntry.querySelector(".purpose-breakdown");
+            const customSection = appEntry.querySelector(".custom-app-section");
+            const customName = appEntry.querySelector(".custom-app-name");
+            const customPurposeSection = appEntry.querySelector(".custom-main-purpose");
+            const customPurpose = appEntry.querySelector(".custom-app-purpose");
 
-            const customSection =
-                appEntry.querySelector(".custom-app-section");
-
-            const customName =
-                appEntry.querySelector(".custom-app-name");
-
-            const customPurposeSection =
-                appEntry.querySelector(".custom-main-purpose");
-
-            const customPurpose =
-                appEntry.querySelector(".custom-app-purpose");
-
-            // Determine whether custom name is needed
-            const showCustom =
-                customNameApps.includes(selectedApp) ||
+            const showCustom = customNameApps.includes(selectedApp) ||
                 (selectedApp === "Other" && category === "Communication") ||
                 selectedApp === "Other Applications";
 
-            // Determine whether percentage breakdown is needed
-            const showPurpose =
-                multifunctionalApps.includes(selectedApp);
+            const showCustomPurpose = selectedApp === "Other Applications";
 
-            // Main purpose is only needed for Other Applications
-            const showCustomPurpose =
-                selectedApp === "Other Applications";
+            customSection.style.display = showCustom ? "block" : "none";
+            customPurposeSection.style.display = showCustomPurpose ? "block" : "none";
 
-            // Show or hide percentage breakdown
-            purposeSection.style.display =
-                showPurpose ? "block" : "none";
-
-            // Show or hide custom application name
-            customSection.style.display =
-                showCustom ? "block" : "none";
-
-            // Show or hide main purpose dropdown
-            customPurposeSection.style.display =
-                showCustomPurpose ? "block" : "none";
-
-            // Require percentages only for multifunctional apps
-            purposeSection.querySelectorAll(".purpose-time")
-                .forEach(input => {
-                    input.required = showPurpose;
-                });
-
-            // Require custom name when needed
             customName.required = showCustom;
-
-            // Require main purpose only for Other Applications
             customPurpose.required = showCustomPurpose;
-
-            updatePurposeTotal(appEntry);
         }
 
-        // Calculate percentage total
-        function updatePurposeTotal(appEntry) {
-
-            const purposeSection =
-                appEntry.querySelector(".purpose-breakdown");
-
-            const inputs =
-                purposeSection.querySelectorAll(".purpose-time");
-
-            let total = 0;
-
-            inputs.forEach(input => {
-                total += Number(input.value) || 0;
-            });
-
-            const totalDisplay =
-                purposeSection.querySelector(".purpose-total strong");
-
-            const errorMessage =
-                purposeSection.querySelector(".purpose-error");
-
-            totalDisplay.textContent = total + "%";
-
-            if (total === 100) {
-
-                totalDisplay.style.color = "green";
-                errorMessage.style.display = "none";
-
-            } else {
-
-                totalDisplay.style.color = "red";
-
-                if (Array.from(inputs).some(input => input.value !== "")) {
-                    errorMessage.style.display = "block";
-                } else {
-                    errorMessage.style.display = "none";
-                }
-            }
-        }
-
-        // Set up all five application entries
         document.querySelectorAll(".app-entry").forEach(appEntry => {
-
             const select = appEntry.querySelector(".app-select");
 
-            // Update fields when application changes
-            select.addEventListener("change", function () {
-                updatePurposeSection(appEntry);
-            });
+            select.addEventListener("change", () => updateCustomSection(appEntry));
 
-            // Update percentage total when values change
-            appEntry.querySelectorAll(".purpose-time")
-                .forEach(input => {
-
-                    input.addEventListener("input", function () {
-                        updatePurposeTotal(appEntry);
-                    });
-
-                });
-
-            // Display previously saved information
-            updatePurposeSection(appEntry);
-
+            updateCustomSection(appEntry);
         });
 
-        // Validate before submitting
-        document.getElementById("screen-time-form")
-            .addEventListener("submit", function(event) {
+        // Validate custom application details before submitting
+        document.getElementById("screen-time-form").addEventListener("submit", function(event) {
+            let valid = true;
 
-                let valid = true;
+            document.querySelectorAll(".app-entry").forEach(appEntry => {
+                const select = appEntry.querySelector(".app-select");
+                const selectedOption = select.options[select.selectedIndex];
 
-                document.querySelectorAll(".app-entry")
-                    .forEach(appEntry => {
+                const category = selectedOption && selectedOption.parentElement.tagName === "OPTGROUP"
+                    ? selectedOption.parentElement.label
+                    : "";
 
-                        const select =
-                            appEntry.querySelector(".app-select");
+                const needsCustomName = customNameApps.includes(select.value) ||
+                    (select.value === "Other" && category === "Communication") ||
+                    select.value === "Other Applications";
 
-                        const selectedOption =
-                            select.options[select.selectedIndex];
-
-                        const category =
-                            selectedOption.parentElement.tagName === "OPTGROUP"
-                                ? selectedOption.parentElement.label
-                                : "";
-
-                        // Check percentage totals for multifunctional apps
-                        if (multifunctionalApps.includes(select.value)) {
-
-                            const inputs =
-                                appEntry.querySelectorAll(".purpose-time");
-
-                            let total = 0;
-
-                            inputs.forEach(input => {
-                                total += Number(input.value) || 0;
-                            });
-
-                            if (total !== 100) {
-                                valid = false;
-                                updatePurposeTotal(appEntry);
-                            }
-                        }
-
-                        // Check custom application name
-                        const needsCustomName =
-                            customNameApps.includes(select.value) ||
-                            (select.value === "Other" && category === "Communication") ||
-                            select.value === "Other Applications";
-
-                        if (needsCustomName) {
-
-                            const customName =
-                                appEntry.querySelector(".custom-app-name").value.trim();
-
-                            if (!customName) {
-                                valid = false;
-                            }
-                        }
-
-                        // Check main purpose for Other Applications
-                        if (select.value === "Other Applications") {
-
-                            const customPurpose =
-                                appEntry.querySelector(".custom-app-purpose").value;
-
-                            if (!customPurpose) {
-                                valid = false;
-                            }
-                        }
-
-                    });
-
-                if (!valid) {
-
-                    event.preventDefault();
-
-                    alert(
-                        "Please complete the required application information. " +
-                        "Purpose percentages must add up to 100%."
-                    );
-
+                if (needsCustomName && !appEntry.querySelector(".custom-app-name").value.trim()) {
+                    valid = false;
                 }
 
+                if (select.value === "Other Applications" &&
+                    !appEntry.querySelector(".custom-app-purpose").value) {
+                    valid = false;
+                }
             });
 
+            if (!valid) {
+                event.preventDefault();
+                alert("Please complete the required custom application information.");
+            }
+        });
     </script>
 
 </body>

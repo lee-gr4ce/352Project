@@ -379,16 +379,40 @@ def home():
 
         # Check login credentials
         if username in users and check_password_hash(users[username], password):
-        # in the json dictionary, if a username AND their passwords match, then user may move into ReFocus
+
             session.clear()
             session["username"] = username
-            return redirect(url_for("screen_time", day="Monday"))
+
+            # Load the user's saved screen time information
+            screen_time_data = load_data(SCREEN_TIME_FILE)
+            user_screen_time = screen_time_data.get(username, {})
+
+            # Find the first day that has not been completed
+            for day in days:
+
+                day_data = user_screen_time.get(day, {})
+
+                if not day_data or day_data.get("total_time", 0) <= 0:
+                    return redirect(url_for("screen_time", day=day))
+                
+            # Check if the user has completed the questionnaire
+            questionnaire_data = load_data(QUESTIONNAIRE_FILE)
+
+            if not questionnaire_data.get(username):
+                return redirect(url_for("questionnaire"))
+
+            # Both screen time and questionnaire are completed
+            return redirect(url_for("dashboard"))
+        
+            # If all seven days are completed, redirect to dashboard
+            return redirect(url_for("dashboard"))
 
         # Display error if credentials are incorrect
         return render_template(
             "index.html",
             error="Invalid username or password."
         )
+
     return render_template("index.html")
 
 # USER REGISTRATION
@@ -480,6 +504,17 @@ def screen_time(day):
                 raise ValueError
 
             total_time = total_hours * 60 + total_minutes
+
+            if total_time <= 0:
+                return render_template(
+                    "screen_time.html",
+                    day=day,
+                    days=days,
+                    day_index=day_index,
+                    applications=applications,
+                    current=current,
+                    error="Please enter a daily screen time greater than zero."
+    )
 
             if total_time > 1440:
                 raise ValueError

@@ -27,6 +27,8 @@
         "essential_apps": [
             "Financial applications"
         ],
+        "social_education_percentage": "Less than 15%",
+        "entertainment_education_percentage": "16\u201349%",
         "reduction_goal": "6\u201310 hours",
         "reason": "I spend too much time scrolling."
     },

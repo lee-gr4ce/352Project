@@ -124,5 +124,47 @@
             "recorded_time": 240,
             "remaining_time": 60
         }
+    },
+    "rinny": {
+        "Monday": {
+            "day": "Monday",
+            "total_hours": 10,
+            "total_minutes": 0,
+            "total_time": 600,
+            "applications": [
+                {
+                    "name": "TikTok",
+                    "hours": 1,
+                    "minutes": 0,
+                    "total_minutes": 60
+                },
+                {
+                    "name": "Instagram",
+                    "hours": 1,
+                    "minutes": 0,
+                    "total_minutes": 60
+                },
+                {
+                    "name": "Facebook",
+                    "hours": 1,
+                    "minutes": 0,
+                    "total_minutes": 60
+                },
+                {
+                    "name": "Snapchat",
+                    "hours": 1,
+                    "minutes": 0,
+                    "total_minutes": 60
+                },
+                {
+                    "name": "X",
+                    "hours": 6,
+                    "minutes": 0,
+                    "total_minutes": 360
+                }
+            ],
+            "recorded_time": 600,
+            "remaining_time": 0
+        }
     }
 }

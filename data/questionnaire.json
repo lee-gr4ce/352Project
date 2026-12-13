@@ -91,5 +91,38 @@
         ],
         "reduction_goal": "6\u201310 hours",
         "reason": "I want to become more productive."
+    },
+    "rinny": {
+        "biggest_responsibility": "Academic responsibilities",
+        "upcoming_deadlines": [
+            "Exams or quizzes",
+            "Job interviews"
+        ],
+        "deadline_timing": "Within a week",
+        "status": "Student",
+        "education_level": "High school or below",
+        "focus_areas": [
+            "Studying or learning",
+            "Developing professional skills",
+            "Spending time with family and friends"
+        ],
+        "interests": [
+            "Business",
+            "Technology",
+            "Health and fitness"
+        ],
+        "recommendations": {
+            "Short-form videos (under 2 minutes)": "1",
+            "Tutorials and learning resources": "",
+            "Study techniques": "2",
+            "Fitness videos": "",
+            "Creative activities": "3"
+        },
+        "essential_apps": [
+            "Work-related applications",
+            "Productivity applications"
+        ],
+        "reduction_goal": "1\u20132 hours",
+        "reason": "I spend too much time scrolling."
     }
 }

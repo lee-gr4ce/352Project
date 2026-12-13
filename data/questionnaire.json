@@ -60,5 +60,36 @@
         ],
         "reduction_goal": "6\u201310 hours",
         "reason": "I get distracted from school or work."
+    },
+    "lol": {
+        "biggest_responsibility": "Academic responsibilities",
+        "upcoming_deadlines": [
+            "Work-related deadlines"
+        ],
+        "deadline_timing": "Within 2\u20133 days",
+        "status": "Both a student and employed",
+        "education_level": "Undergraduate",
+        "focus_areas": [
+            "Exercising or fitness",
+            "Developing professional skills",
+            "Spending time with family and friends"
+        ],
+        "interests": [
+            "Technology",
+            "Health and fitness",
+            "Science"
+        ],
+        "recommendations": {
+            "Short-form videos (under 2 minutes)": "1",
+            "Tutorials and learning resources": "2",
+            "Study techniques": "3",
+            "Fitness videos": "",
+            "Creative activities": ""
+        },
+        "essential_apps": [
+            "Work-related applications"
+        ],
+        "reduction_goal": "6\u201310 hours",
+        "reason": "I want to become more productive."
     }
 }

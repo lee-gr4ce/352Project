@@ -2,6 +2,7 @@ import json
 import os
 
 from flask import Flask, render_template, redirect, url_for, request, session
+from werkzeug.datastructures import MultiDict
 from werkzeug.security import generate_password_hash, check_password_hash
 from dotenv import load_dotenv
 from pathlib import Path
@@ -281,69 +282,78 @@ def create_recommendations():
 @app.route("/dashboard")
 def dashboard():
 
-   # Load saved screen-time information
-   screen_time_data = load_data(SCREEN_TIME_FILE)
+    # Check if the user is logged in
+    if "username" not in session:
+        return redirect(url_for("home"))
 
-   # Calculate daily screen time, weekly total, and app usage
-   daily_totals = []
-   weekly_total = 0
-   app_totals = {}
-   category_totals = {}
+    # Get the logged-in username
+    username = session["username"]
 
-   for day in days:
-       day_data = screen_time_data.get(day, {})
-       daily_minutes = day_data.get("total_time", 0)
+    # Load saved screen-time information
+    screen_time_data = load_data(SCREEN_TIME_FILE)
 
-       daily_totals.append({
-           "day": day,
-           "minutes": daily_minutes
-       })
+    # Retrieve the logged-in user's screen-time information
+    screen_time_data = screen_time_data.get(username, {})
 
-       weekly_total += daily_minutes
+    # Calculate daily screen time, weekly total, and app usage
+    daily_totals = []
+    weekly_total = 0
+    app_totals = {}
+    category_totals = {}
 
+    for day in days:
+        day_data = screen_time_data.get(day, {})
+        daily_minutes = day_data.get("total_time", 0)
 
-       for app in day_data.get("applications", []):
-           name = app.get("name", "Unknown")
-           minutes = app.get("total_minutes", 0)
-           app_totals[name] = app_totals.get(name, 0) + minutes
+        daily_totals.append({
+            "day": day,
+            "minutes": daily_minutes
+        })
 
-   # Calculate the average using days that have been entered
-   completed_days = sum(
-       1 for day in days if day in screen_time_data
-   )
+        weekly_total += daily_minutes
 
-   daily_average = (
-       weekly_total / completed_days if completed_days > 0 else 0
-   )
+        for app in day_data.get("applications", []):
+            name = app.get("name", "Unknown")
+            minutes = app.get("total_minutes", 0)
+            app_totals[name] = app_totals.get(name, 0) + minutes
 
-   # Organize app usage by category
-   for category, app_list in applications.items():
-       category_totals[category] = sum(
-           app_totals.get(name, 0) for name in app_list
-       )
+    # Calculate the average using days that have been entered
+    completed_days = sum(
+        1 for day in days if day in screen_time_data
+    )
 
-   # Find the five most-used applications
-   top_apps = sorted(
-       app_totals.items(),
-       key=lambda item: item[1],
-       reverse=True
-   )[:5]
+    daily_average = (
+        weekly_total / completed_days if completed_days > 0 else 0
+    )
 
-   # Find the largest daily value for the bar chart
-   max_daily_minutes = max(
-       [item["minutes"] for item in daily_totals] + [1]
-   )
+    # Organize app usage by category
+    for category, app_list in applications.items():
+        category_totals[category] = sum(
+            app_totals.get(name, 0) for name in app_list
+        )
 
-   return render_template(
-       "dashboard.html",
-       daily_totals=daily_totals,
-       weekly_total=weekly_total,
-       daily_average=daily_average,
-       completed_days=completed_days,
-       top_apps=top_apps,
-       category_totals=category_totals,
-       max_daily_minutes=max_daily_minutes
-   )
+    # Find the five most-used applications
+    top_apps = sorted(
+        app_totals.items(),
+        key=lambda item: item[1],
+        reverse=True
+    )[:5]
+
+    # Find the largest daily value for the bar chart
+    max_daily_minutes = max(
+        [item["minutes"] for item in daily_totals] + [1]
+    )
+
+    return render_template(
+        "dashboard.html",
+        daily_totals=daily_totals,
+        weekly_total=weekly_total,
+        daily_average=daily_average,
+        completed_days=completed_days,
+        top_apps=top_apps,
+        category_totals=category_totals,
+        max_daily_minutes=max_daily_minutes
+    )
 
 # Recommendations page
 @app.route("/recommendations")
@@ -626,6 +636,7 @@ def questionnaire():
 
     # Load existing questionnaire data
     questionnaire_data = load_data(QUESTIONNAIRE_FILE)
+    saved_answers = questionnaire_data.get(username, {})
 
     if request.method == "POST":
         print("POST request received") # TEST TO CONFIRM FORM SUBMISSION
@@ -715,8 +726,10 @@ def questionnaire():
         if errors:
             return render_template(
                 "questionnaire.html",
-                errors=errors
+                errors=errors,
+                form_data=request.form
             )
+        
         # Save questionnaire answers
         answers = {
             "biggest_responsibility": request.form.get("biggest_responsibility"),
@@ -741,7 +754,43 @@ def questionnaire():
         # Return to completion page
         return render_template("complete.html")
 
-    return render_template("questionnaire.html", errors={})
+    # Prepare previously saved questionnaire answers
+    form_data = MultiDict()
+
+    for field, value in saved_answers.items():
+
+        if field == "recommendations":
+            continue
+
+        if isinstance(value, list):
+            for option in value:
+                form_data.add(field, option)
+
+        elif value is not None:
+            form_data.add(field, value)
+
+    # Retrieve saved recommendation rankings
+    saved_rankings = saved_answers.get("recommendations", {})
+
+    recommendation_fields = {
+        "Short-form videos (under 2 minutes)": "recommendation_short_videos",
+        "Tutorials and learning resources": "recommendation_tutorials",
+        "Study techniques": "recommendation_study",
+        "Fitness videos": "recommendation_fitness",
+        "Creative activities": "recommendation_creative"
+    }
+
+    for label, field in recommendation_fields.items():
+        rank = saved_rankings.get(label)
+
+        if rank is not None:
+            form_data.add(field, str(rank))
+
+    return render_template(
+        "questionnaire.html",
+        errors={},
+        form_data=form_data
+    )
 
 # Run the Flask application
 if __name__ == "__main__":

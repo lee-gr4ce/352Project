@@ -27,8 +27,7 @@
         <h2>{{ day }}</h2>
         <p>Day {{ day_index + 1 }} of 7</p>
         <p>
-            Please enter your total screen time and your
-            five most-used applications for {{ day }}.
+            Please enter your total screen time and your five most-used applications for {{ day }}.
         </p>
 
         <!-- Error message -->
@@ -47,7 +46,7 @@
                        name="total_hours"
                        min="0"
                        max="24"
-                       value="{{ request.form.get('total_hours', '0') }}"
+                       value="{{ request.form.get('total_hours', '') if request.method == 'POST' else current.get('total_hours', 0) }}"
                        required>
 
                 <label for="total_minutes">Minutes:</label>
@@ -56,7 +55,7 @@
                        name="total_minutes"
                        min="0"
                        max="59"
-                       value="{{ request.form.get('total_minutes', '0') }}"
+                       value="{{ request.form.get('total_minutes', '') if request.method == 'POST' else current.get('total_minutes', 0) }}"
                        required>
             </section>
 
@@ -65,11 +64,29 @@
                 <h3>Top 5 Most-Used Applications</h3>
 
                 <!-- Retrieve previously submitted inputs -->
+                {% set saved_apps = current.get('applications', []) %}
+
                 {% set submitted_apps = request.form.getlist('app_name') %}
                 {% set submitted_hours = request.form.getlist('app_hours') %}
                 {% set submitted_minutes = request.form.getlist('app_minutes') %}
 
                 {% for i in range(5) %}
+
+                    {% set entry = saved_apps[i] if i < saved_apps|length else {} %}
+
+                    {% if request.method == 'POST' %}
+
+                        {% set selected_app = submitted_apps[i] if i < submitted_apps|length else '' %}
+                        {% set hours = submitted_hours[i] if i < submitted_hours|length else '' %}
+                        {% set minutes = submitted_minutes[i] if i < submitted_minutes|length else '' %}
+
+                    {% else %}
+
+                        {% set selected_app = entry.get('name', '') %}
+                        {% set hours = entry.get('hours', '') %}
+                        {% set minutes = entry.get('minutes', '') %}
+
+                    {% endif %}
 
                     <div class="app-entry">
                         <h4>Application {{ i + 1 }}</h4>
@@ -83,7 +100,7 @@
                                     <optgroup label="{{ category }}">
                                         {% for app in applications[category] %}
                                             <option value="{{ app }}"
-                                                {% if i < submitted_apps|length and submitted_apps[i] == app %}
+                                                {% if selected_app == app %}
                                                     selected
                                                 {% endif %}>
                                                 {{ app }}
@@ -96,20 +113,18 @@
                         <label>Hours:</label>
                             <!-- REQUIRED INPUT FIELD-->
                         <input type="number"
-                               name="app_hours"
-                               min="0"
-                               max="24"
-                               value="{{ submitted_hours[i] if i < submitted_hours|length else '0' }}"
-                               required>
+                            name="app_hours"
+                            min="0"
+                            max="24"
+                            value="{{ hours }}">
 
                         <label>Minutes:</label>
 
                         <input type="number"
-                               name="app_minutes"
-                               min="0"
-                               max="59"
-                               value="{{ submitted_minutes[i] if i < submitted_minutes|length else '0' }}"
-                               required>
+                            name="app_minutes"
+                            min="0"
+                            max="59"
+                            value="{{ minutes }}">
 
                     </div>
 
@@ -144,56 +159,6 @@
     <footer>
         <p> Copyright &copy; ReFocus</p>
     </footer>
-    <script>
-        document.getElementById("screen-time-form").addEventListener("submit", function(event) {
-
-            // Clear previous error message
-            const error = document.getElementById("validation-error");
-            error.textContent = "";
-
-            // Calculate total daily screen time
-            const totalHours = Number(document.getElementById("total_hours").value);
-            const totalMinutes = Number(document.getElementById("total_minutes").value);
-
-            const totalTime = totalHours * 60 + totalMinutes;
-
-            // Retrieve application inputs
-            const appNames = document.getElementsByName("app_name");
-            const appHours = document.getElementsByName("app_hours");
-            const appMinutes = document.getElementsByName("app_minutes");
-
-            let recordedTime = 0;
-            let selectedApps = [];
-
-            // Calculate combined application usage
-            for (let i = 0; i < 5; i++) {
-
-                recordedTime += Number(appHours[i].value) * 60
-                            + Number(appMinutes[i].value);
-
-                selectedApps.push(appNames[i].value);
-            }
-
-            // Validate total daily screen time
-            if (totalTime > 1440) {
-                event.preventDefault();
-                error.textContent = "Daily screen time cannot exceed 24 hours.";
-            }
-
-            // Validate duplicate applications
-            else if (new Set(selectedApps).size !== selectedApps.length) {
-                event.preventDefault();
-                error.textContent = "Please do not select the same application more than once.";
-            }
-
-            // Validate combined application usage
-            else if (recordedTime > totalTime) {
-                event.preventDefault();
-                error.textContent = "Application usage cannot exceed total daily screen time.";
-            }
-
-        });
-    </script>
 </body>
 
 </html>

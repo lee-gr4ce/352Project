@@ -82,5 +82,47 @@
             "recorded_time": 180,
             "remaining_time": 0
         }
+    },
+    "lol": {
+        "Monday": {
+            "day": "Monday",
+            "total_hours": 5,
+            "total_minutes": 0,
+            "total_time": 300,
+            "applications": [
+                {
+                    "name": "Netflix",
+                    "hours": 2,
+                    "minutes": 0,
+                    "total_minutes": 120
+                },
+                {
+                    "name": "Instagram",
+                    "hours": 1,
+                    "minutes": 0,
+                    "total_minutes": 60
+                },
+                {
+                    "name": "TikTok",
+                    "hours": 0,
+                    "minutes": 20,
+                    "total_minutes": 20
+                },
+                {
+                    "name": "Snapchat",
+                    "hours": 0,
+                    "minutes": 20,
+                    "total_minutes": 20
+                },
+                {
+                    "name": "Other",
+                    "hours": 0,
+                    "minutes": 20,
+                    "total_minutes": 20
+                }
+            ],
+            "recorded_time": 240,
+            "remaining_time": 60
+        }
     }
 }

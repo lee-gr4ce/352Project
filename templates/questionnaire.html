@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ReFocus Questionnaire</title>
+    <title>ReFocus form_datanaire</title>
 </head>
 
 <body>
@@ -36,7 +36,7 @@
 
             <label>
                 <input type="radio" name="biggest_responsibility" value="{{ option }}"
-                    {% if request.form.get('biggest_responsibility') == option %}
+                    {% if form_data.get('biggest_responsibility') == option %}
                         checked
                     {% endif %}
                     required>
@@ -62,7 +62,7 @@
 
             <label>
                 <input type="checkbox" name="upcoming_deadlines" value="{{ option }}"
-                    {% if option in request.form.getlist('upcoming_deadlines') %}
+                    {% if option in form_data.getlist('upcoming_deadlines') %}
                         checked
                     {% endif %}>
                 {{ option }}
@@ -88,7 +88,7 @@
                 <input type="radio"
                        name="deadline_timing"
                        value="{{ option }}"
-                       {% if request.form.get('deadline_timing') == option %}
+                       {% if form_data.get('deadline_timing') == option %}
                            checked
                        {% endif %}>
                 {{ option }}
@@ -114,7 +114,7 @@
                 <input type="radio"
                        name="status"
                        value="{{ option }}"
-                       {% if request.form.get('status') == option %}
+                       {% if form_data.get('status') == option %}
                            checked
                        {% endif %}>
                 {{ option }}
@@ -140,7 +140,7 @@
                 <input type="radio"
                        name="education_level"
                        value="{{ option }}"
-                       {% if request.form.get('education_level') == option %}
+                       {% if form_data.get('education_level') == option %}
                            checked
                        {% endif %}
                        required>
@@ -170,7 +170,7 @@
                 <input type="checkbox"
                        name="focus_areas"
                        value="{{ option }}"
-                       {% if option in request.form.getlist('focus_areas') %}
+                       {% if option in form_data.getlist('focus_areas') %}
                            checked
                        {% endif %}>
                 {{ option }}
@@ -200,7 +200,7 @@
                 <input type="checkbox"
                        name="interests"
                        value="{{ option }}"
-                       {% if option in request.form.getlist('interests') %}
+                       {% if option in form_data.getlist('interests') %}
                            checked
                        {% endif %}>
                 {{ option }}
@@ -232,17 +232,17 @@
                 <option value="">Not selected</option>
 
                 <option value="1"
-                    {% if request.form.get(field) == '1' %}
+                    {% if form_data.get(field) == '1' %}
                         selected
                     {% endif %}>1st</option>
 
                 <option value="2"
-                    {% if request.form.get(field) == '2' %}
+                    {% if form_data.get(field) == '2' %}
                         selected
                     {% endif %}>2nd</option>
 
                 <option value="3"
-                    {% if request.form.get(field) == '3' %}
+                    {% if form_data.get(field) == '3' %}
                         selected
                     {% endif %}>3rd</option>
             </select><br>
@@ -269,7 +269,7 @@
                 <input type="checkbox"
                        name="essential_apps"
                        value="{{ option }}"
-                       {% if option in request.form.getlist('essential_apps') %}
+                       {% if option in form_data.getlist('essential_apps') %}
                            checked
                        {% endif %}>
                 {{ option }}
@@ -295,7 +295,7 @@
                 <input type="radio"
                        name="reduction_goal"
                        value="{{ option }}"
-                       {% if request.form.get('reduction_goal') == option %}
+                       {% if form_data.get('reduction_goal') == option %}
                            checked
                        {% endif %}
                        required>
@@ -323,7 +323,7 @@
                 <input type="radio"
                        name="reason"
                        value="{{ option }}"
-                       {% if request.form.get('reason') == option %}
+                       {% if form_data.get('reason') == option %}
                            checked
                        {% endif %}
                        required>

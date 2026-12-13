@@ -462,6 +462,7 @@ def logout():
     session.clear()
     return redirect(url_for("home"))
 
+
 # Daily screen-time pages
 @app.route("/screen_time/<day>", methods=["GET", "POST"])
 def screen_time(day):
@@ -473,24 +474,20 @@ def screen_time(day):
     # Check if the day is valid
     if day not in days:
         return redirect(url_for("screen_time", day="Monday"))
-    day_index = days.index(day)
 
-    # Get the logged-in username
+    day_index = days.index(day)
     username = session["username"]
 
     # Load previously saved information
     screen_time_data = load_data(SCREEN_TIME_FILE)
 
-    # Create a dictionary for the user if one does not exist for data storage
     if username not in screen_time_data:
         screen_time_data[username] = {}
 
-    # Retrieve the user's saved information for the current day
     current = screen_time_data[username].get(day, {})
 
-    # Process submitted screen-time information
     if request.method == "POST":
-        # TESTING TO ENSURE DATA IS BEING SAVED AND RETRIEVED CORRECTLY
+
         print("Screen time POST received")
         print("Username:", username)
         print("Day:", day)
@@ -519,37 +516,78 @@ def screen_time(day):
             if total_time > 1440:
                 raise ValueError
 
-            # Get the five application entries
+            # Get application information
             app_names = request.form.getlist("app_name")
             app_hours = request.form.getlist("app_hours")
             app_minutes = request.form.getlist("app_minutes")
 
+            # Get purpose percentages
+            app_education = request.form.getlist("app_education")
+            app_entertainment = request.form.getlist("app_entertainment")
+            app_social = request.form.getlist("app_social")
+            app_work = request.form.getlist("app_work")
+            app_other = request.form.getlist("app_other")
+
+            # Get custom application information
+            custom_app_names = request.form.getlist("custom_app_name")
+            custom_app_purposes = request.form.getlist("custom_app_purpose")
+
+            # Make sure all five application entries were submitted
             if not (
                 len(app_names) == 5
                 and len(app_hours) == 5
                 and len(app_minutes) == 5
+                and len(app_education) == 5
+                and len(app_entertainment) == 5
+                and len(app_social) == 5
+                and len(app_work) == 5
+                and len(app_other) == 5
+                and len(custom_app_names) == 5
+                and len(custom_app_purposes) == 5
             ):
                 raise ValueError
 
             selected_apps = []
             recorded_time = 0
 
-            # Create a list of valid applications
-            valid_apps = [
-                app
-                for category in applications.values()
-                for app in category
+            # Applications that require purpose percentages
+            multifunctional_apps = [
+                "TikTok",
+                "Instagram",
+                "Facebook",
+                "Snapchat",
+                "X",
+                "Other Social Media",
+                "YouTube",
+                "Netflix",
+                "Disney+",
+                "Other Entertainment"
             ]
 
             # Process each application
             for i in range(5):
 
-                name = app_names[i]
-                hours = int(app_hours[i])
-                minutes = int(app_minutes[i])
+                selection = app_names[i]
 
-                if name not in valid_apps:
+                if not selection:
                     raise ValueError
+
+                # Find the application's category
+                category = next(
+                    (
+                        category_name
+                        for category_name, app_list in applications.items()
+                        if selection in app_list
+                    ),
+                    None
+                )
+
+                if category is None:
+                    raise ValueError
+
+                # Get hours and minutes
+                hours = int(app_hours[i] or 0)
+                minutes = int(app_minutes[i] or 0)
 
                 if hours < 0 or not 0 <= minutes <= 59:
                     raise ValueError
@@ -557,17 +595,112 @@ def screen_time(day):
                 app_total = hours * 60 + minutes
                 recorded_time += app_total
 
+                # Get custom application name when needed
+                custom_name = ""
+                custom_purpose = None
+
+                needs_custom_name = (
+                    selection in [
+                        "Other Social Media",
+                        "Other Entertainment",
+                        "Other Shopping",
+                        "Other Applications"
+                    ]
+                    or (selection == "Other" and category == "Communication")
+                )
+
+                if needs_custom_name:
+
+                    custom_name = custom_app_names[i].strip()
+
+                    if not custom_name:
+                        raise ValueError
+
+                # Other Applications requires one main purpose
+                if selection == "Other Applications":
+
+                    custom_purpose = custom_app_purposes[i]
+
+                    valid_purposes = [
+                        "Education / Learning",
+                        "Entertainment / Relaxation",
+                        "Socializing / Communication",
+                        "Work / Productivity",
+                        "Other"
+                    ]
+
+                    if custom_purpose not in valid_purposes:
+                        raise ValueError
+
+                # Use the custom name as the displayed app name
+                display_name = custom_name if needs_custom_name else selection
+
+                # Store percentage breakdowns
+                purposes = {}
+
+                if selection in multifunctional_apps:
+
+                    purpose_values = {
+                        "Education / Learning": app_education[i],
+                        "Entertainment / Relaxation": app_entertainment[i],
+                        "Socializing / Communication": app_social[i],
+                        "Work / Productivity": app_work[i],
+                        "Other": app_other[i]
+                    }
+
+                    purpose_total = 0
+
+                    for purpose, value in purpose_values.items():
+
+                        percentage = int(value or 0)
+
+                        if not 0 <= percentage <= 100:
+                            raise ValueError
+
+                        purposes[purpose] = percentage
+                        purpose_total += percentage
+
+                    if app_total > 0 and purpose_total != 100:
+
+                        return render_template(
+                            "screen_time.html",
+                            day=day,
+                            days=days,
+                            day_index=day_index,
+                            applications=applications,
+                            current=current,
+                            error=(
+                                f"The purpose percentages for {display_name} "
+                                f"must add up to 100%. "
+                                f"You entered {purpose_total}%."
+                            )
+                        )
+
+                    if app_total == 0 and purpose_total != 0:
+                        raise ValueError
+
+                # Save the application
                 selected_apps.append({
-                    "name": name,
+                    "name": display_name,
+                    "selection": selection,
+                    "custom_name": custom_name,
+                    "is_custom": needs_custom_name,
+                    "category": category,
                     "hours": hours,
                     "minutes": minutes,
-                    "total_minutes": app_total
+                    "total_minutes": app_total,
+                    "purposes": purposes,
+                    "purpose": custom_purpose
                 })
 
-            # Check for duplicate applications
-            names = [item["name"] for item in selected_apps]
+            # Check for duplicate application names
+            names = [
+                item["name"].strip().lower()
+                for item in selected_apps
+            ]
 
             if len(names) != len(set(names)):
+
                 return render_template(
                     "screen_time.html",
                     day=day,
@@ -577,14 +710,10 @@ def screen_time(day):
                     current=current,
                     error="Please do not select the same application more than once."
                 )
-            # DATA SAVING AND RETRIEVAL TESTING
-            print("Total daily screen time:", total_time)
-            print("Combined application usage:", recorded_time)
-            
+
             # Check application usage against total screen time
             if recorded_time > total_time:
 
-                print("ERROR: Application usage exceeds total screen time")
                 return render_template(
                     "screen_time.html",
                     day=day,
@@ -592,10 +721,14 @@ def screen_time(day):
                     day_index=day_index,
                     applications=applications,
                     current=current,
-                    error=f"Your combined application usage is {recorded_time} minutes, but your total daily screen time is only {total_time} minutes."
+                    error=(
+                        f"Your combined application usage is "
+                        f"{recorded_time} minutes, but your total daily "
+                        f"screen time is only {total_time} minutes."
+                    )
                 )
 
-            # Save the day's information for the logged-in user
+            # Save the day's information
             screen_time_data[username][day] = {
                 "day": day,
                 "total_hours": total_hours,
@@ -607,21 +740,20 @@ def screen_time(day):
             }
 
             save_data(SCREEN_TIME_FILE, screen_time_data)
-           
-            # TESTING TO CONFIRM DATA IS SAVED
+
             print("Saved day:", day)
             print("Saved user:", username)
             print("File location:", Path(SCREEN_TIME_FILE).resolve())
 
-            # TESTING LOGIC FOR SKIP BUTTON
-            action = request.form.get("action") # Check which button the user clicked
+            # Check whether the user wants to skip remaining days
+            action = request.form.get("action")
 
-            # Skip remaining days after saving current day
             if action == "skip":
                 return redirect(url_for("questionnaire"))
 
             # Move to the next day
             if day_index < 6:
+
                 next_day = days[day_index + 1]
 
                 return redirect(
@@ -632,6 +764,7 @@ def screen_time(day):
             return redirect(url_for("questionnaire"))
 
         except (ValueError, TypeError):
+
             return render_template(
                 "screen_time.html",
                 day=day,

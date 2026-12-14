@@ -527,6 +527,8 @@ def generate_search_queries(questionnaire_data, keyword=""):
 def search_youtube(query, duration="any"):
 
     api_key = os.getenv("YOUTUBE_API_KEY")
+    print("YouTube API key exists:", bool(api_key), flush=True)
+    print("YouTube search query:", query, flush=True)
 
     if not api_key:
         return []
@@ -543,19 +545,26 @@ def search_youtube(query, duration="any"):
     }
 
     try:
-        response = requests.get(
-            url, params=parameters, timeout=10
-        )
+        response = requests.get(url, params=parameters, timeout=10)
+
+        print("YouTube status code:", response.status_code, flush=True)
+
+        if response.status_code != 200:
+            print("YouTube error:", response.json().get("error", {}).get("message"), flush=True)
 
         response.raise_for_status()
-        results = response.json()
+
+        data = response.json()
+
+        print("Videos found:", len(data.get("items", [])), flush=True)
 
     except requests.RequestException:
+        print("YouTube API request failed.", flush=True)
         return []
 
     videos = []
 
-    for item in results.get("items", []):
+    for item in data.get("items", []):
 
         video_id = item["id"]["videoId"]
         snippet = item["snippet"]

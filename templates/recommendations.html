@@ -6,6 +6,7 @@
    <title>ReFocus Recommendations</title>
 </head>
 <body>
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
     <form action="{{ url_for('logout') }}" method="POST">
         <button type="submit" class="logout-button">Log Out</button>
     </form>

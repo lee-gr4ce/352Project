@@ -6,10 +6,21 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css.css') }}">
 </head>
 
-<body>
+<body class="dashboard-page">
+
+<header class="main-header">
+    <h1>ReFocus</h1>
+
+    <nav class="main-navigation">
+        <a href="{{ url_for('dashboard') }}" class="active">Dashboard</a>
+        <a href="{{ url_for('recommendations') }}">Recommendations</a>
+        <a href="{{ url_for('progress') }}">Weekly Progress</a>
+    </nav>
+
     <form action="{{ url_for('logout') }}" method="POST">
         <button type="submit" class="logout-button">Log Out</button>
     </form>
+</header>
 
     <h1>Your Screen-Time Dashboard</h1>
 
@@ -186,22 +197,6 @@
     {% else %}
         <p>No category usage recorded yet.</p>
     {% endif %}
-</div>
-<div class="recommendations-section">
-    <h2>Ready to take control of your screen time?</h2>
-
-    <p>
-        Explore personalized recommendations to help you stay focused
-        and make time for what matters.
-    </p>
-
-    <a href="{{ url_for('recommendations') }}" class="recommendations-button">
-        View Recommendations
-    </a>
-    <a href="{{ url_for('progress') }}">
-    Weekly Progress
-    </a>
-</div>
 
 </body>
 </html>

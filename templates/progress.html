@@ -1,112 +1,174 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ReFocus | Weekly Progress</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css.css') }}">
 </head>
-<body>
-    <h1>ReFocus</h1>
-    <nav>
-        <a href="{{ url_for('dashboard') }}">Dashboard</a>
-        <a href="{{ url_for('recommendations') }}">Recommendations</a>
-        <a href="{{ url_for('progress') }}">Weekly Progress</a>
-    </nav>
-    <h2>Your Weekly Progress</h2>
+
+<body class="progress-page">
+
+    <!-- Header -->
+    <header class="main-header">
+        <h1>ReFocus</h1>
+
+        <nav class="main-navigation">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('recommendations') }}">Recommendations</a>
+            <a href="{{ url_for('progress') }}" class="active">Weekly Progress</a>
+        </nav>
+
+        <form action="{{ url_for('logout') }}" method="POST">
+            <button type="submit" class="logout-button">Log Out</button>
+        </form>
+    </header>
+
+    <!-- Page Introduction -->
+    <section class="progress-intro">
+        <h2>Your Weekly Progress</h2>
+        <p>Track your screen-time habits and see how you've improved over time.</p>
+    </section>
+
     {% if reports %}
-        <h3>Progress Overview</h3>
-        <p>Weeks recorded: {{ reports | length }}</p>
-        {% if reports | length >= 2 %}
-            <p>
-                Overall screen time reduction:
-                {{ (overall_improvement / 60) | round(1) }} hours
-            </p>
 
-            <p>
-                Percentage improvement:
-                {{ percentage_improvement | round(1) }}%
-            </p>
-        {% endif %}
+        <!-- Progress Overview -->
+        <section class="progress-overview">
+            <h2>Progress Overview</h2>
 
-        <h3>Weekly Screen Time</h3>
-        {% for report in reports %}
-            <div class="bar-row">
-                <span>{{ report.week }}</span>
-                <progress
-                    value="{{ report.weekly_total }}"
-                    max="{{ max_minutes }}">
-                </progress>
-                <span>
-                    {{ (report.weekly_total / 60) | round(1) }} hrs
-                </span>
+            <div class="progress-stats">
+                <div class="progress-stat-card">
+                    <h3>Weeks Recorded</h3>
+                    <p>{{ reports | length }}</p>
+                </div>
+
+                {% if reports | length >= 2 %}
+                    <div class="progress-stat-card">
+                        <h3>Overall Screen-Time Reduction</h3>
+                        <p>{{ (overall_improvement / 60) | round(1) }} hours</p>
+                    </div>
+
+                    <div class="progress-stat-card">
+                        <h3>Percentage Improvement</h3>
+                        <p>{{ percentage_improvement | round(1) }}%</p>
+                    </div>
+                {% endif %}
             </div>
-        {% endfor %}
+        </section>
 
-        <h3>Weekly History</h3>
+        <!-- Weekly Screen Time Chart -->
+        <section class="progress-card">
+            <h2>Weekly Screen Time</h2>
+            <p class="progress-description">
+                Compare your total screen time across recorded weeks.
+            </p>
 
-        <table class="history-table">
-            <thead>
-                <tr>
-                    <th>Week Starting</th>
-                    <th>Screen Time</th>
-                    <th>Daily Average</th>
-                    <th>Improvement</th>
-                    <th>Previous Goal</th>
-                    <th>Report</th>
-                </tr>
-            </thead>
-            <tbody>
+            <div class="weekly-chart">
                 {% for report in reports %}
-                    <tr>
-                        <td>{{ report.week }}</td>
-                        <td>
+                    <div class="progress-bar-row">
+                        <span class="progress-week-label">{{ report.week }}</span>
+
+                        <div class="progress-track">
+                            <progress
+                                value="{{ report.weekly_total }}"
+                                max="{{ max_minutes }}">
+                            </progress>
+                        </div>
+
+                        <span class="progress-time">
                             {{ (report.weekly_total / 60) | round(1) }} hrs
-                        </td>
-
-                        <td>
-                            {{ (report.daily_average / 60) | round(1) }} hrs
-                        </td>
-
-                        <td>
-                            {% if loop.first %}
-                                Baseline
-                            {% elif report.improvement > 0 %}
-                                Reduced by
-                                {{ (report.improvement / 60) | round(1) }} hrs
-                            {% elif report.improvement < 0 %}
-                                Increased by
-                                {{ (-report.improvement / 60) | round(1) }} hrs
-                            {% else %}
-                                No change
-                            {% endif %}
-                        </td>
-
-                        <td>
-                            {% if report.goal_achieved is none %}
-                                N/A
-                            {% elif report.goal_achieved %}
-                                Achieved
-                            {% else %}
-                                Not achieved
-                            {% endif %}
-                        </td>
-
-                        <td>
-                            <a href="{{ url_for('weekly_report', week=report.week) }}">
-                                View Report
-                            </a>
-                        </td>
-                    </tr>
+                        </span>
+                    </div>
                 {% endfor %}
-            </tbody>
-        </table>
+            </div>
+        </section>
+
+        <!-- Weekly History -->
+        <section class="progress-card history-section">
+            <h2>Weekly History</h2>
+            <p class="progress-description">
+                Review your saved weekly reports and goals.
+            </p>
+
+            <div class="history-table-wrapper">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Week Starting</th>
+                            <th>Screen Time</th>
+                            <th>Daily Average</th>
+                            <th>Improvement</th>
+                            <th>Previous Goal</th>
+                            <th>Report</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for report in reports %}
+                            <tr>
+                                <td>{{ report.week }}</td>
+
+                                <td>
+                                    {{ (report.weekly_total / 60) | round(1) }} hrs
+                                </td>
+
+                                <td>
+                                    {{ (report.daily_average / 60) | round(1) }} hrs
+                                </td>
+
+                                <td>
+                                    {% if loop.first %}
+                                        <span class="baseline-label">Baseline</span>
+                                    {% elif report.improvement > 0 %}
+                                        <span class="improvement-positive">
+                                            Reduced by {{ (report.improvement / 60) | round(1) }} hrs
+                                        </span>
+                                    {% elif report.improvement < 0 %}
+                                        <span class="improvement-negative">
+                                            Increased by {{ (-report.improvement / 60) | round(1) }} hrs
+                                        </span>
+                                    {% else %}
+                                        No change
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if report.goal_achieved is none %}
+                                        N/A
+                                    {% elif report.goal_achieved %}
+                                        <span class="goal-achieved">Achieved</span>
+                                    {% else %}
+                                        <span class="goal-not-achieved">Not achieved</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <a class="view-report-button"
+                                       href="{{ url_for('weekly_report', week=report.week) }}">
+                                        View Report
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
     {% else %}
-        <p>You have not saved any weekly reports yet.</p>
-        <a href="{{ url_for('recommendations') }}">
-            View Recommendations
-        </a>
+
+        <!-- Empty State -->
+        <section class="progress-empty-card">
+            <h2>No Weekly Reports Yet</h2>
+            <p>You have not saved any weekly reports yet.</p>
+
+            <a href="{{ url_for('recommendations') }}" class="progress-button">
+                View Recommendations
+            </a>
+        </section>
+
     {% endif %}
+
 </body>
 </html>

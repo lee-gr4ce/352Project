@@ -2,7 +2,7 @@
     "grace": {
         "biggest_responsibility": "Academic responsibilities",
         "upcoming_deadlines": [
-            "Job interviews"
+            "School assignments or projects"
         ],
         "deadline_timing": "Within 2\u20133 days",
         "status": "Self-employed",
@@ -18,11 +18,11 @@
             "Language learning"
         ],
         "recommendations": {
-            "Short-form videos (under 2 minutes)": "1",
-            "Tutorials and learning resources": "2",
-            "Study techniques": "3",
-            "Fitness videos": "",
-            "Creative activities": ""
+            "recommendation_short_videos": "1",
+            "recommendation_tutorials": "2",
+            "recommendation_productivity": "3",
+            "recommendation_time_management": "",
+            "recommendation_mindfulness": ""
         },
         "essential_apps": [
             "Financial applications"

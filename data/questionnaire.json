@@ -97,7 +97,8 @@
     "rinny": {
         "biggest_responsibility": "Academic responsibilities",
         "upcoming_deadlines": [
-            "Exams or quizzes"
+            "Work-related deadlines",
+            "Job interview or application"
         ],
         "deadline_timing": "Within a week",
         "status": "Student",
@@ -105,17 +106,19 @@
         "focus_areas": [
             "Studying or learning",
             "Developing professional skills",
-            "Spending time with family and friends"
+            "Pursuing hobbies"
         ],
         "interests": [
+            "Technology",
+            "Language learning",
             "Personal development"
         ],
         "recommendations": {
-            "Short-form videos (under 2 minutes)": "1",
-            "Tutorials and learning resources": "",
-            "Study techniques": "2",
-            "Fitness videos": "",
-            "Creative activities": "3"
+            "recommendation_short_videos": "2",
+            "recommendation_tutorials": "1",
+            "recommendation_productivity": "3",
+            "recommendation_time_management": "",
+            "recommendation_mindfulness": ""
         },
         "essential_apps": [
             "Work-related applications",

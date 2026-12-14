@@ -1,0 +1,689 @@
+
+/* =========================================
+   1. GLOBAL STYLES
+========================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 30px;
+    background-color: #F4F6F2;
+    color: #34483F;
+    line-height: 1.6;
+}
+
+h1, h2, h3, h4 {
+    color: #34483F;
+}
+
+p {
+    color: #64766A;
+}
+
+a {
+    color: #617D6A;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+
+/* =========================================
+   2. BUTTONS & FORM INPUTS
+========================================= */
+
+button {
+    background-color: #617D6A;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+button:hover {
+    background-color: #496553;
+}
+
+input, select {
+    font-family: Arial, sans-serif;
+}
+
+input:focus,
+select:focus {
+    outline: 2px solid #A9BBA9;
+    outline-offset: 2px;
+}
+
+.error {
+    color: #A94343;
+    background-color: #FCEEEE;
+    border: 1px solid #EBCACA;
+    padding: 10px 14px;
+    border-radius: 8px;
+}
+
+
+/* =========================================
+   3. LOGIN & REGISTRATION
+========================================= */
+
+.landing-container {
+    max-width: 460px;
+    margin: 65px auto;
+    text-align: center;
+}
+
+.landing-container > h1 {
+    font-size: 68px;
+    margin-bottom: 5px;
+    letter-spacing: 1px;
+}
+
+.landing-container > p {
+    font-size: 22px;
+    margin-bottom: 25px;
+}
+
+.login-container {
+    background: white;
+    padding: 35px;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(52, 72, 63, 0.07);
+    text-align: left;
+}
+
+.login-container h2 {
+    font-size: 38px;
+    text-align: center;
+}
+
+.login-container > p {
+    font-size: 22px;
+    text-align: center;
+}
+
+.login-container form {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.login-container label {
+    font-weight: bold;
+    font-size: 20px;
+}
+
+.login-container input {
+    width: 100%;
+    padding: 12px;
+    font-size: 18px;
+    border: 1px solid #DCE5DC;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.login-container button {
+    width: 100%;
+    margin-top: 10px;
+    font-size: 20px;
+}
+
+.password-requirement {
+    font-size: 12px;
+}
+
+
+/* =========================================
+   4. SCREEN TIME INPUT
+========================================= */
+
+header h1 {
+    font-size: 32px;
+}
+
+main {
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+main nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 20px 0;
+}
+
+main nav a {
+    background: white;
+    border: 1px solid #DCE5DC;
+    border-radius: 8px;
+    padding: 8px 15px;
+    color: #617D6A;
+}
+
+main nav a.active {
+    background: #617D6A;
+    color: white;
+}
+
+main section {
+    background: white;
+    padding: 24px;
+    margin: 20px 0;
+    border: 1px solid #D5E1D5;
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(52, 72, 63, 0.06);
+}
+
+main section h3 {
+    font-size: 22px;
+    margin-top: 0;
+}
+
+main label {
+    display: block;
+    font-weight: 600;
+    font-size: 16px;
+    margin: 10px 0 5px;
+}
+
+main p {
+    font-size: 16px;
+}
+
+main input,
+main select {
+    padding: 12px;
+    font-size: 16px;
+    border: 1px solid #DCE5DC;
+    border-radius: 8px;
+    background: white;
+}
+
+main section > input {
+    width: 120px;
+    margin-right: 15px;
+}
+
+/* Hours and Minutes */
+
+.time-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    width: 100%;
+}
+
+.time-field {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.time-field input {
+    width: 100%;
+}
+
+/* Application cards */
+
+.app-entry {
+    background: #F8F9F6;
+    border: 1px solid #DCE5DC;
+    border-radius: 12px;
+    padding: 18px;
+    margin: 15px 0;
+}
+
+.app-entry h4 {
+    color: #617D6A;
+    font-size: 18px;
+    margin-top: 0;
+}
+
+.app-entry select,
+.app-entry input {
+    width: 100%;
+}
+
+/* Custom application details */
+
+.custom-app-section {
+    background: #F0F2ED;
+    border: 1px solid #E1E9E0;
+    padding: 15px;
+    margin-top: 15px;
+    border-radius: 9px;
+}
+
+/* Navigation buttons */
+
+.navigation-buttons {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin: 25px 0;
+}
+
+footer {
+    text-align: center;
+    font-size: 12px;
+    margin-top: 35px;
+}
+
+
+/* =========================================
+   5. QUESTIONNAIRE
+========================================= */
+
+body:has(form[action*="questionnaire"]) {
+    max-width: 850px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+body:has(form[action*="questionnaire"]) > h1 {
+    font-size: 34px;
+}
+
+form[action*="questionnaire"] {
+    background: white;
+    padding: 30px;
+    border: 1px solid #D5E1D5;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(52, 72, 63, 0.06);
+}
+
+form[action*="questionnaire"] h3 {
+    font-size: 20px;
+    line-height: 1.5;
+    margin-top: 35px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #DCE5DC;
+}
+
+form[action*="questionnaire"] label {
+    display: block;
+    font-size: 17px;
+    line-height: 1.6;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: normal;
+    transition: background-color 0.2s;
+}
+
+form[action*="questionnaire"] label:hover {
+    background-color: #F4F6F2;
+}
+
+form[action*="questionnaire"] input[type="radio"],
+form[action*="questionnaire"] input[type="checkbox"] {
+    accent-color: #617D6A;
+    margin-right: 9px;
+}
+
+form[action*="questionnaire"] select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #DCE5DC;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+form[action*="questionnaire"] button {
+    width: 100%;
+    margin-top: 20px;
+}
+
+
+/* =========================================
+   6. DASHBOARD
+========================================= */
+
+/* Logout button */
+
+.logout-button {
+    float: right;
+}
+
+/* Weekly overview cards */
+
+.overview {
+    width: calc(100% - 60px);
+    max-width: 1800px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+    margin: 20px auto 24px;
+}
+
+.stat-card,
+.chart-card {
+    background: white;
+    border: 1px solid #D5E1D5;
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(52, 72, 63, 0.06);
+}
+
+.stat-card {
+    width: 100%;
+    min-width: 0;
+    padding: 24px;
+}
+
+.stat-card h3 {
+    font-size: 14px;
+    color: #64766A;
+}
+
+.stat-card p {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 0;
+    color: #34483F;
+}
+
+/* Chart cards */
+
+.chart-card {
+    width: calc(100% - 64px);
+    max-width: 1800px;
+    margin: 24px auto 30px;
+    padding: 30px 36px;
+}
+
+.chart-card h3 {
+    font-size: 26px;
+    font-weight: 700;
+    color: #34483F;
+    margin: 12px 0 28px;
+}
+
+.chart-card h4 {
+    font-size: 22px;
+    color: #34483F;
+    margin: 22px 0;
+}
+
+/* Chart rows */
+
+.bar-row {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr) 70px;
+    align-items: center;
+    gap: 14px;
+    width: 82%;
+    margin: 18px auto;
+}
+
+.bar-label {
+    font-size: 16px;
+    font-weight: 700;
+    color: #34483F;
+    text-align: right;
+}
+
+.bar-track {
+    width: 100%;
+    height: 16px;
+    background: #EDF1EA;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.bar {
+    height: 100%;
+    border-radius: 20px;
+}
+
+.bar-value {
+    font-size: 15px;
+    font-weight: 600;
+    color: #526B5B;
+    text-align: left;
+}
+
+/* Chart colors */
+
+.daily-bar {
+    background: #78947E;
+}
+
+.app-bar {
+    background: #D6A09A;
+}
+
+.weekly-bar {
+    background: #A4B9A3;
+}
+
+.category-bar {
+    background: #AAA0C6;
+}
+
+/* Recommendations section */
+
+.recommendations-section {
+    text-align: center;
+    margin: 40px auto;
+    padding: 35px 20px;
+}
+
+.recommendations-section h2 {
+    color: #34483F;
+    margin-bottom: 12px;
+}
+
+.recommendations-section p {
+    color: #617D6A;
+    margin-bottom: 25px;
+}
+
+.recommendations-button {
+    display: inline-block;
+    background-color: #617D6A;
+    color: white;
+    padding: 16px 45px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+}
+
+.recommendations-button:hover {
+    background-color: #4F6958;
+    text-decoration: none;
+}
+
+
+/* =========================================
+   7. COMPLETION PAGE
+========================================= */
+
+body:has(form[action*="logout"]) {
+    position: relative;
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    margin: 0;
+    padding: 90px 30px 60px;
+    text-align: center;
+}
+
+/* Logout button */
+
+body:has(form[action*="logout"]) form {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    margin: 0;
+}
+
+/* Headings */
+
+body:has(form[action*="logout"]) > h1 {
+    font-size: 42px;
+    margin-top: 35px;
+    margin-bottom: 20px;
+}
+
+body:has(form[action*="logout"]) > h2 {
+    font-size: 30px;
+    margin-top: 25px;
+    margin-bottom: 18px;
+}
+
+/* Messages */
+
+body:has(form[action*="logout"]) > p {
+    font-size: 19px;
+    line-height: 1.6;
+    margin: 16px auto;
+}
+
+/* Dashboard and Recommendations buttons */
+
+body:has(form[action*="logout"]) > a {
+    display: inline-block;
+    margin: 20px 10px;
+}
+
+body:has(form[action*="logout"]) > a button {
+    min-width: 240px;
+    padding: 15px 25px;
+    font-size: 18px;
+    border-radius: 10px;
+}
+
+
+/* =========================================
+   8. MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 900px) {
+
+    .overview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+
+    .chart-card {
+        width: calc(100% - 28px);
+        padding: 20px 14px;
+    }
+
+    .bar-row {
+        width: 100%;
+        grid-template-columns: 90px minmax(0, 1fr) 55px;
+        gap: 8px;
+    }
+
+    .bar-label {
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 600px) {
+
+    body {
+        margin: 15px;
+    }
+
+    .landing-container {
+        margin: 30px auto;
+    }
+
+    .landing-container > h1 {
+        font-size: 48px;
+    }
+
+    .login-container {
+        padding: 25px 20px;
+    }
+
+    .login-container h2 {
+        font-size: 30px;
+    }
+
+    .login-container > p {
+        font-size: 18px;
+    }
+
+    .login-container label {
+        font-size: 17px;
+    }
+
+    .login-container button {
+        font-size: 18px;
+    }
+
+    main section {
+        padding: 16px;
+    }
+
+    .time-inputs {
+        gap: 12px;
+    }
+
+    .navigation-buttons {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .navigation-buttons button {
+        width: 100%;
+    }
+
+    body:has(form[action*="logout"]) {
+        margin: 0;
+        padding: 90px 15px 40px;
+    }
+
+    body:has(form[action*="logout"]) > h1 {
+        font-size: 34px;
+    }
+
+    body:has(form[action*="logout"]) > h2 {
+        font-size: 26px;
+    }
+
+    body:has(form[action*="logout"]) > p {
+        font-size: 17px;
+    }
+
+    body:has(form[action*="logout"]) > a {
+        display: block;
+        margin: 15px auto;
+    }
+
+    body:has(form[action*="logout"]) > a button {
+        width: 100%;
+        max-width: 280px;
+        min-width: 0;
+    }
+
+    body:has(form[action*="logout"]) form {
+        right: 15px;
+        top: 15px;
+    }
+}
+
+@media (max-width: 550px) {
+
+    .overview {
+        grid-template-columns: 1fr;
+        width: calc(100% - 28px);
+    }
+}

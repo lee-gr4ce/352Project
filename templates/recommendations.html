@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>ReFocus Recommendations</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css.css') }}">
+</head>
+<body>
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    <form action="{{ url_for('logout') }}" method="POST">
+        <button type="submit" class="logout-button">Log Out</button>
+    </form>
+   <h1>Your Personalized Recommendations</h1>
+   <p>
+       Based on your screen-time habits and questionnaire answers,
+       here are some suggestions to help you reach your goals.
+   </p>
+   <hr>
+   <h2>Your Weekly Screen Time</h2>
+   <p>
+       Total screen time:
+       {{ data.weekly_total // 60 }} hours
+       {{ data.weekly_total % 60 }} minutes
+   </p>
+   <hr>
+   <h2>Your Most-Used Applications</h2>
+   {% if data.top_apps %}
+       <ol>
+           {% for app, minutes in data.top_apps %}
+               <li>
+                   <strong>{{ app }}</strong>:
+                   {{ minutes // 60 }} hours
+                   {{ minutes % 60 }} minutes
+               </li>
+           {% endfor %}
+       </ol>
+
+   {% else %}
+       <p>No application usage information was found.</p>
+   {% endif %}
+
+   <hr>
+   <h2>Your Personal Recommendations</h2>
+
+   {% if data.tips %}
+       <ul>
+           {% for tip in data.tips %}
+               <li>{{ tip }}</li>
+           {% endfor %}
+       </ul>
+   {% else %}
+       <p>No recommendations are available yet.</p>
+   {% endif %}
+   <hr>
+   <h2>Your Screen-Time Reduction Goal</h2>
+   <p>{{ data.reduction_goal }}</p>
+   <h2>Your Focus Areas</h2>
+   {% if data.focus_areas %}
+       <ul>
+           {% for focus in data.focus_areas %}
+               <li>{{ focus }}</li>
+           {% endfor %}
+       </ul>
+   {% else %}
+       <p>No focus areas were selected.</p>
+   {% endif %}
+   <hr>
+   <h2>How to Use Your Saved Time</h2>
+   <p>
+       Here are some ways to spend your saved time
+       based on your personal goals.
+   </p>
+   {% if data.allocation_suggestions %}
+
+       {% for item in data.allocation_suggestions %}
+           <h3>{{ item.area }}</h3>
+           <p>{{ item.suggestion }}</p>
+       {% endfor %}
+   {% else %}
+       <p>No time allocation suggestions are available.</p>
+   {% endif %}
+
+   <hr>
+   {% if not historical %}
+    <h2>Educational Resources for You</h2>
+    <p>
+        Based on your interests and preferred recommendation types,
+        here are some learning resources you may enjoy.
+    </p>
+
+    <!-- Keyword search -->
+    <form action="{{ url_for('recommendations') }}" method="GET">
+        <label for="keyword">Enter keywords for more specific results!</label>
+        <input
+            type="text"
+            id="keyword"
+            name="keyword"
+            placeholder="e.g. Network security"
+            value="{{ keyword }}"
+        >
+        <button type="submit">Search</button>
+        <a href="{{ url_for('recommendations') }}" class="reset-button">Reset Search</a>
+    </form>
+
+
+    <!-- Display recommended YouTube videos -->
+    {% if data.educational_resources %}
+        {% for video in data.educational_resources %}
+            <div class="video-card">
+                <a href="{{ video.url }}" target="_blank" rel="noopener noreferrer">
+                    <img src="{{ video.thumbnail }}" alt="{{ video.title }}">
+                    <h3>{{ video.title }}</h3>
+                </a>
+                <p>{{ video.channel }}</p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No educational resources are currently available.</p>
+    {% endif %}
+    {% endif %}
+   <hr>
+    {% if not historical %}
+
+        <h2>Save Your Weekly Progress</h2>
+
+        <p>
+            Save your screen time and personalized recommendations
+            to track your improvement over time.
+        </p>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        {% if week_complete %}
+
+            <form action="{{ url_for('save_report') }}" method="POST">
+
+                <label for="week">
+                    Select a date within the week you are recording:
+                </label>
+
+                <input
+                    type="date"
+                    id="week"
+                    name="week"
+                    value="{{ default_week }}"
+                    max="{{ today }}"
+                    required
+                >
+
+                <p>
+                    Saving the same week again will update its report.
+                </p>
+
+                <button type="submit" name="action" value="save">
+                    Save Weekly Report
+                </button>
+
+                <button type="submit" name="action" value="new_week">
+                    Save & Start New Week
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <p>
+                Please complete all seven days before saving your report.
+            </p>
+
+            <a href="{{ url_for('screen_time', day='Monday') }}">
+                Complete Screen Time Inputs
+            </a>
+
+        {% endif %}
+
+    {% endif %}
+
+    <a href="{{ url_for('progress') }}">
+        View Weekly Progress
+    </a>
+   <p>Keep working toward healthier screen-time habits!</p>
+</body>
+</html>
+<hr>
+<h2>Navigate ReFocus</h2>
+<p>
+   <a href="{{ url_for('dashboard') }}">View Your Dashboard</a>
+</p>
+<p>
+   <a href="{{ url_for('screen_time', day='Monday') }}">Back to Screen-Time Input</a>
+</p>
+
+
+

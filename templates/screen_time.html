@@ -1,4 +1,4 @@
-<!--Main page for collecting user screen time-->
+<!-- Main page for collecting user screen time -->
 <!DOCTYPE html>
 <html lang="en">
 
@@ -7,13 +7,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ReFocus - {{ day }}</title>
     <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+          href="{{ url_for('static', filename='css.css') }}">
 </head>
+
 <body>
+
     <header>
         <h1>ReFocus</h1>
     </header>
+
     <main>
+
         <!-- Navigation between days -->
         <nav>
             {% for d in days %}
@@ -23,12 +27,14 @@
                 </a>
             {% endfor %}
         </nav>
+
         <!-- Current day -->
         <h2>{{ day }}</h2>
         <p>Day {{ day_index + 1 }} of 7</p>
+
         <p>
-            Please enter your total screen time and your
-            five most-used applications for {{ day }}.
+            Please enter your total screen time and your five most-used
+            applications for {{ day }}.
         </p>
 
         <!-- Error message -->
@@ -36,68 +42,180 @@
             <p class="error">{{ error }}</p>
         {% endif %}
 
-        <form action="{{ url_for('screen_time', day=day) }}" method="POST">
+        <form id="screen-time-form"
+              action="{{ url_for('screen_time', day=day) }}"
+              method="POST">
+
             <!-- Total daily screen time -->
-            <!-- Make sure to validate input; overall total minutes should not exceed 1440 (24 hrs * 60 mins)-->
             <section>
+
                 <h3>Total Daily Screen Time</h3>
-                <label for="total_hours">Hours:</label>
-                <input type="number"
-                       id="total_hours"
-                       name="total_hours"
-                       min="0"
-                       max="24"
-                       value="0"
-                       required>
 
-                <label for="total_minutes">Minutes:</label>
-                <input type="number"
-                       id="total_minutes"
-                       name="total_minutes"
-                       min="0"
-                       max="59"
-                       value="0"
-                       required>
-            </section>
+                <div class="time-inputs">
+    <div class="time-field">
+        <label for="total_hours">Hours:</label>
+        <input type="number"
+               id="total_hours"
+               name="total_hours"
+               min="0"
+               max="24"
+               value="{{ request.form.get('total_hours', '') if request.method == 'POST' else current.get('total_hours', 0) }}"
+               required>
+    </div>
 
+    <div class="time-field">
+        <label for="total_minutes">Minutes:</label>
+        <input type="number"
+               id="total_minutes"
+               name="total_minutes"
+               min="0"
+               max="59"
+               value="{{ request.form.get('total_minutes', '') if request.method == 'POST' else current.get('total_minutes', 0) }}"
+               required>
+    </div>
+</div>
+</section>
             <!-- Application inputs -->
             <section>
+
                 <h3>Top 5 Most-Used Applications</h3>
+
+                {% set saved_apps = current.get('applications', []) %}
+
+                {% set submitted_apps = request.form.getlist('app_name') %}
+                {% set submitted_hours = request.form.getlist('app_hours') %}
+                {% set submitted_minutes = request.form.getlist('app_minutes') %}
+
+                {% set submitted_custom_names = request.form.getlist('custom_app_name') %}
+                {% set submitted_custom_purposes = request.form.getlist('custom_app_purpose') %}
 
                 {% for i in range(5) %}
 
+                    {% set entry = saved_apps[i] if i < saved_apps|length else {} %}
+
+                    {% if request.method == 'POST' %}
+
+                        {% set selected_app = submitted_apps[i] if i < submitted_apps|length else '' %}
+                        {% set hours = submitted_hours[i] if i < submitted_hours|length else '' %}
+                        {% set minutes = submitted_minutes[i] if i < submitted_minutes|length else '' %}
+
+                        {% set custom_name = submitted_custom_names[i] if i < submitted_custom_names|length else '' %}
+                        {% set custom_purpose = submitted_custom_purposes[i] if i < submitted_custom_purposes|length else '' %}
+
+                    {% else %}
+
+                        {% set selected_app = entry.get('selection', entry.get('name', '')) %}
+                        {% set custom_name = entry.get('custom_name', '') %}
+                        {% set custom_purpose = entry.get('purpose', '') %}
+
+                        {% set hours = entry.get('hours', '') %}
+                        {% set minutes = entry.get('minutes', '') %}
+
+                    {% endif %}
+
                     <div class="app-entry">
+
                         <h4>Application {{ i + 1 }}</h4>
-                            <label>Application:</label>
-                            <select name="app_name" required>
 
-                                <!-- Applications are sorted by category listed in the applications dictionary -->
+                        <label>Application:</label>
 
-                                <option value="">Select an application</option>
-                                {% for category in applications %}
-                                    <optgroup label="{{ category }}">
-                                        {% for app in applications[category] %}
-                                            <option value="{{ app }}">{{ app }}</option>
-                                        {% endfor %}
-                                    </optgroup>
-                                {% endfor %}
-                            </select>
+                        <select name="app_name"
+                                class="app-select"
+                                required>
 
-                        <label>Hours:</label>
-                            <!-- REQUIRED INPUT FIELD-->
-                        <input type="number"
-                               name="app_hours"
-                               min="0"
-                               max="24"
-                               required>
+                            <option value="">Select an application</option>
 
-                        <label>Minutes:</label>
+                            {% for category in applications %}
+                                <optgroup label="{{ category }}">
 
-                        <input type="number"
-                               name="app_minutes"
-                               min="0"
-                               max="59"
-                               required>
+                                    {% for app in applications[category] %}
+                                        <option value="{{ app }}"
+                                            {% if selected_app == app %}selected{% endif %}>
+                                            {{ app }}
+                                        </option>
+                                    {% endfor %}
+
+                                </optgroup>
+                            {% endfor %}
+
+                        </select>
+
+                        <div class="time-inputs">
+                            <div class="time-field">
+                                <label>Hours:</label>
+                                <input type="number"
+                                    name="app_hours"
+                                    class="app-hours"
+                                    min="0"
+                                    max="24"
+                                    value="{{ hours }}">
+                        </div>
+
+                        <div class="time-field">
+                            <label>Minutes:</label>
+                            <input type="number"
+                                   name="app_minutes"
+                                   class="app-minutes"
+                                   min="0"
+                                   max="59"
+                                   value="{{ minutes }}">
+                        </div>
+                    </div>  
+                        <!-- Custom application name and purpose -->
+                        <div class="custom-app-section"
+                             style="display: none;">
+
+                            <h4>Enter Application Details</h4>
+
+                            <label>Application name:</label>
+
+                            <input type="text"
+                                   name="custom_app_name"
+                                   class="custom-app-name"
+                                   placeholder="e.g. Threads, Hulu, Etsy"
+                                   value="{{ custom_name }}">
+
+                            <!-- Main purpose for Other Applications only -->
+                            <div class="custom-main-purpose"
+                                 style="display: none;">
+
+                                <label>Main purpose:</label>
+
+                                <select name="custom_app_purpose"
+                                        class="custom-app-purpose">
+
+                                    <option value="">Select a purpose</option>
+
+                                    <option value="Education / Learning"
+                                        {% if custom_purpose == 'Education / Learning' %}selected{% endif %}>
+                                        Education / Learning
+                                    </option>
+
+                                    <option value="Entertainment / Relaxation"
+                                        {% if custom_purpose == 'Entertainment / Relaxation' %}selected{% endif %}>
+                                        Entertainment / Relaxation
+                                    </option>
+
+                                    <option value="Socializing / Communication"
+                                        {% if custom_purpose == 'Socializing / Communication' %}selected{% endif %}>
+                                        Socializing / Communication
+                                    </option>
+
+                                    <option value="Work / Productivity"
+                                        {% if custom_purpose == 'Work / Productivity' %}selected{% endif %}>
+                                        Work / Productivity
+                                    </option>
+
+                                    <option value="Other"
+                                        {% if custom_purpose == 'Other' %}selected{% endif %}>
+                                        Other
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
 
                     </div>
 
@@ -130,9 +248,86 @@
     </main>
 
     <footer>
-        <p> Copyright &copy; ReFocus</p>
+        <p>Copyright &copy; ReFocus</p>
     </footer>
 
-</body>
+    <!-- Custom application functionality -->
+    <script>
+        // Applications that need a custom name
+        const customNameApps = [
+            "Other Social Media",
+            "Other Entertainment",
+            "Other Shopping"
+        ];
 
+        // Show or hide custom application fields
+        function updateCustomSection(appEntry) {
+            const select = appEntry.querySelector(".app-select");
+            const selectedApp = select.value;
+            const selectedOption = select.options[select.selectedIndex];
+
+            const category = selectedOption && selectedOption.parentElement.tagName === "OPTGROUP"
+                ? selectedOption.parentElement.label
+                : "";
+
+            const customSection = appEntry.querySelector(".custom-app-section");
+            const customName = appEntry.querySelector(".custom-app-name");
+            const customPurposeSection = appEntry.querySelector(".custom-main-purpose");
+            const customPurpose = appEntry.querySelector(".custom-app-purpose");
+
+            const showCustom = customNameApps.includes(selectedApp) ||
+                (selectedApp === "Other" && category === "Communication") ||
+                selectedApp === "Other Applications";
+
+            const showCustomPurpose = selectedApp === "Other Applications";
+
+            customSection.style.display = showCustom ? "block" : "none";
+            customPurposeSection.style.display = showCustomPurpose ? "block" : "none";
+
+            customName.required = showCustom;
+            customPurpose.required = showCustomPurpose;
+        }
+
+        document.querySelectorAll(".app-entry").forEach(appEntry => {
+            const select = appEntry.querySelector(".app-select");
+
+            select.addEventListener("change", () => updateCustomSection(appEntry));
+
+            updateCustomSection(appEntry);
+        });
+
+        // Validate custom application details before submitting
+        document.getElementById("screen-time-form").addEventListener("submit", function(event) {
+            let valid = true;
+
+            document.querySelectorAll(".app-entry").forEach(appEntry => {
+                const select = appEntry.querySelector(".app-select");
+                const selectedOption = select.options[select.selectedIndex];
+
+                const category = selectedOption && selectedOption.parentElement.tagName === "OPTGROUP"
+                    ? selectedOption.parentElement.label
+                    : "";
+
+                const needsCustomName = customNameApps.includes(select.value) ||
+                    (select.value === "Other" && category === "Communication") ||
+                    select.value === "Other Applications";
+
+                if (needsCustomName && !appEntry.querySelector(".custom-app-name").value.trim()) {
+                    valid = false;
+                }
+
+                if (select.value === "Other Applications" &&
+                    !appEntry.querySelector(".custom-app-purpose").value) {
+                    valid = false;
+                }
+            });
+
+            if (!valid) {
+                event.preventDefault();
+                alert("Please complete the required custom application information.");
+            }
+        });
+    </script>
+
+</body>
 </html>

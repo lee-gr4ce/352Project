@@ -31,7 +31,8 @@
             "Academic responsibilities",
             "Work or career responsibilities",
             "Personal responsibilities",
-            "Family responsibilities"
+            "Family responsibilities",
+            "No upcoming deadlines or responsibilities"
         ] %}
 
             <label>
@@ -55,8 +56,8 @@
         {% for option in [
             "Exams, quizzes, or school projects",
             "Work-related deadlines",
-            "Job interviews",
-            "Family events",
+            "Job interview or application",
+            "Family or personal commitments",
             "No upcoming deadlines or responsibilities"
         ] %}
 
@@ -81,7 +82,8 @@
             "Within 2–3 days",
             "Within a week",
             "Within a month",
-            "No specific date"
+            "More than a month away",
+            "No specific deadline"
         ] %}
 
             <label>
@@ -180,9 +182,9 @@
             <p class="error">{{ errors['focus_areas'] }}</p>
         {% endif %}
 
-        <h3>6. Which topics are most related to your commitments?</h3>
+        <h3>6. What subjects or topics are related to your current responsibilities or goals that you would like help with?</h3>
 
-        <p>Select exactly 3.</p>
+        <p>Select up to 3.</p>
 
         {% for option in [
             "Business",

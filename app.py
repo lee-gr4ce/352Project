@@ -6,7 +6,8 @@ from werkzeug.datastructures import MultiDict
 from werkzeug.security import generate_password_hash, check_password_hash
 from dotenv import load_dotenv
 from pathlib import Path
-from functions import applications, load_data, save_data, create_recommendations
+from datetime import date, timedelta
+from functions import (applications, load_data, save_data, create_recommendations, is_week_complete, save_weekly_report, calculate_progress)
 
 # Flask configuration
 load_dotenv()
@@ -24,6 +25,7 @@ os.makedirs("data", exist_ok=True)
 
 SCREEN_TIME_FILE = "data/screen_time.json"
 QUESTIONNAIRE_FILE = "data/questionnaire.json"
+HISTORY_FILE = "data/weekly_history.json"
 
 
 # Days of the week
@@ -168,7 +170,6 @@ def recommendations():
     screen_time_data = load_data(SCREEN_TIME_FILE).get(username, {})
     questionnaire_data = load_data(QUESTIONNAIRE_FILE).get(username, {})
 
-    # Retrieve optional search keywords
     keyword = request.args.get("keyword", "").strip()
 
     recommendation_data = create_recommendations(
@@ -177,10 +178,18 @@ def recommendations():
         keyword
     )
 
+    # Default to the previous completed week
+    today = date.today()
+    default_week = today - timedelta(days=today.weekday() + 7)
+
     return render_template(
         "recommendations.html",
         data=recommendation_data,
-        keyword=keyword
+        keyword=keyword,
+        default_week=default_week.isoformat(),
+        today=today.isoformat(),
+        week_complete=is_week_complete(screen_time_data),
+        error=request.args.get("error")
     )
 
     # Generate personalized recommendations
@@ -192,6 +201,157 @@ def recommendations():
     return render_template(
         "recommendations.html",
         data=recommendation_data
+    )
+
+@app.route("/save-report", methods=["POST"])
+def save_report():
+
+    if "username" not in session:
+        return redirect(url_for("home"))
+
+    username = session["username"]
+
+    screen_time_data = load_data(SCREEN_TIME_FILE)
+    questionnaire_data = load_data(QUESTIONNAIRE_FILE)
+
+    user_screen_time = screen_time_data.get(username, {})
+    user_questionnaire = questionnaire_data.get(username, {})
+
+    # Check if all seven days are completed
+    if not is_week_complete(user_screen_time):
+        return redirect(url_for(
+            "recommendations",
+            error="Please complete all seven days before saving."
+        ))
+
+    # Check if questionnaire is completed
+    if not user_questionnaire:
+        return redirect(url_for(
+            "recommendations",
+            error="Please complete the questionnaire before saving."
+        ))
+
+    # Retrieve the selected week
+    selected_week = request.form.get("week", "")
+
+    try:
+        selected_date = date.fromisoformat(selected_week)
+
+        # Convert the selected date to Monday
+        week = selected_date - timedelta(
+            days=selected_date.weekday()
+        )
+
+        # Make sure the selected week has ended
+        if week + timedelta(days=6) >= date.today():
+            raise ValueError
+
+        week = week.isoformat()
+
+    except ValueError:
+        return redirect(url_for(
+            "recommendations",
+            error="Please select a valid, completed week."
+        ))
+
+    # Generate recommendations without YouTube videos
+    recommendation_data = create_recommendations(
+        user_screen_time,
+        user_questionnaire,
+        include_videos=False
+    )
+
+    # Exclude educational videos from saved data
+    recommendation_data.pop("educational_resources", None)
+
+    # Save the weekly report
+    save_weekly_report(
+        username,
+        week,
+        user_screen_time,
+        user_questionnaire,
+        recommendation_data
+    )
+
+    # Start a new week if requested
+    if request.form.get("action") == "new_week":
+
+        screen_time_data.pop(username, None)
+        questionnaire_data.pop(username, None)
+
+        save_data(SCREEN_TIME_FILE, screen_time_data)
+        save_data(QUESTIONNAIRE_FILE, questionnaire_data)
+
+        return redirect(url_for(
+            "screen_time",
+            day="Monday"
+        ))
+
+    return redirect(url_for("progress"))
+
+# DISPLAYING PAST PROGRESS
+@app.route("/progress")
+def progress():
+
+    if "username" not in session:
+        return redirect(url_for("home"))
+
+    username = session["username"]
+
+    history = load_data(HISTORY_FILE)
+    user_history = history.get(username, {})
+
+    reports = calculate_progress(user_history)
+    max_minutes = 1
+
+    for report in reports:
+        if report["weekly_total"] > max_minutes:
+            max_minutes = report["weekly_total"]
+
+    overall_improvement = 0
+    percentage_improvement = 0
+
+    if len(reports) >= 2:
+
+        first_week = reports[0]["weekly_total"]
+        latest_week = reports[-1]["weekly_total"]
+
+        overall_improvement = first_week - latest_week
+
+        if first_week > 0:
+            percentage_improvement = (
+                overall_improvement / first_week * 100
+            )
+
+    return render_template(
+        "progress.html",
+        reports=reports,
+        overall_improvement=overall_improvement,
+        percentage_improvement=percentage_improvement,
+        max_minutes=max_minutes
+    )
+
+# WEEKLY REPORT
+@app.route("/weekly-report/<week>")
+def weekly_report(week):
+
+    if "username" not in session:
+        return redirect(url_for("home"))
+
+    username = session["username"]
+
+    history = load_data(HISTORY_FILE)
+
+    report = history.get(username, {}).get(week)
+
+    if not report:
+        return redirect(url_for("progress"))
+
+    return render_template(
+        "recommendations.html",
+        data=report["recommendations"],
+        historical=True,
+        report_week=week
     )
 
 # Starting page

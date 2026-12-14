@@ -3,6 +3,9 @@
 import json
 import os
 import requests
+from datetime import date, timedelta
+
+HISTORY_FILE = "data/weekly_history.json" # for saving weekly screen time data and recommendations
 
 # Application categories
 applications = {
@@ -567,7 +570,7 @@ def search_youtube(query, duration="any"):
     return videos
 
 # Create personalized recommendations
-def create_recommendations(screen_time_data, questionnaire_data, keyword=""):
+def create_recommendations(screen_time_data, questionnaire_data, keyword="", include_videos=True):
 
     # Calculate recommendation weights
     weights = calculate_weights(questionnaire_data)
@@ -654,20 +657,26 @@ def create_recommendations(screen_time_data, questionnaire_data, keyword=""):
     # Generate educational resources
     educational_resources = []
 
-    queries = generate_search_queries(questionnaire_data, keyword)
+    if include_videos:
 
-    # Check the user's highest-ranked video preference
-    rankings = questionnaire_data.get("recommendations", {})
+        queries = generate_search_queries(questionnaire_data, keyword)
 
-    duration = "any"
+        rankings = questionnaire_data.get("recommendations", {})
 
-    if str(rankings.get("recommendation_short_videos")) == "1":
-        duration = "short"
+        duration = "any"
 
-    # Retrieve YouTube videos
-    for query in queries:
-        videos = search_youtube(query, duration)
-        educational_resources.extend(videos)
+        if str(rankings.get("recommendation_short_videos")) == "1":
+            duration = "short"
+
+        for query in queries:
+
+            videos = search_youtube(query, duration)
+
+            if keyword.strip():
+                educational_resources.extend(videos)
+
+            elif videos:
+                educational_resources.append(videos[0])
 
     return {
         "weights": weights,
@@ -685,3 +694,78 @@ def create_recommendations(screen_time_data, questionnaire_data, keyword=""):
         "allocation_suggestions": allocation_suggestions,
         "educational_resources": educational_resources
     }
+
+# VALIDATES THAT THERE IS SCREEN TIME DATA FOR EACH DAY OF THE WEEK
+def is_week_complete(screen_time_data):
+
+    days = [
+        "Monday", "Tuesday", "Wednesday",
+        "Thursday", "Friday", "Saturday", "Sunday"
+    ]
+
+    for day in days:
+        day_data = screen_time_data.get(day, {})
+
+        if day_data.get("total_time", 0) <= 0:
+            return False
+
+    return True
+
+def save_weekly_report(username, week, screen_time_data,
+                       questionnaire_data, recommendations):
+
+    history = load_data(HISTORY_FILE)
+
+    if username not in history:
+        history[username] = {}
+
+    history[username][week] = {
+        "screen_time": screen_time_data,
+        "questionnaire": questionnaire_data,
+        "recommendations": recommendations,
+        "weekly_total": recommendations["weekly_total"],
+        "recovered_time": recommendations["recovered_time"],
+        "target_screen_time": (
+            recommendations["weekly_total"]
+            - recommendations["recovered_time"]
+        )
+    }
+
+    save_data(HISTORY_FILE, history)
+
+# CALCULATE WEEKLY IMPROVEMENT
+def calculate_progress(history):
+
+    reports = []
+
+    for week, report in sorted(history.items()):
+
+        reports.append({
+            "week": week,
+            "weekly_total": report["weekly_total"],
+            "daily_average": report["weekly_total"] / 7,
+            "target_screen_time": report["target_screen_time"],
+            "improvement": 0,
+            "goal_achieved": None
+        })
+
+    for i in range(1, len(reports)):
+
+        previous = reports[i - 1]
+        current = reports[i]
+
+        current["improvement"] = (
+            previous["weekly_total"] - current["weekly_total"]
+        )
+
+        previous_date = date.fromisoformat(previous["week"])
+        current_date = date.fromisoformat(current["week"])
+
+        if (current_date - previous_date).days == 7:
+
+            current["goal_achieved"] = (
+                current["weekly_total"]
+                <= previous["target_screen_time"]
+            )
+
+    return reports

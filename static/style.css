@@ -51,3 +51,77 @@ h1, h2 {
 a {
     color: #4267a5;
 }
+
+/* CSS-based dashboard charts */
+
+.bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.bar-label {
+    width: 130px;
+    min-width: 130px;
+    font-size: 14px;
+}
+
+.bar-track {
+    flex: 1;
+    height: 18px;
+    background-color: #edf0f6;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.bar {
+    height: 100%;
+    border-radius: 10px;
+}
+
+.daily-bar {
+    background-color: #8299c7;
+}
+
+.app-bar {
+    background-color: #e8a0a0;
+}
+
+.weekly-bar {
+    background-color: #91b5a3;
+}
+
+.category-bar {
+    background-color: #a68bd4;
+}
+
+.bar-value {
+    width: 75px;
+    min-width: 75px;
+    font-size: 13px;
+    text-align: right;
+}
+
+.chart-card h3 {
+    margin-top: 22px;
+    color: #52627a;
+}
+
+@media (max-width: 600px) {
+    .bar-row {
+        gap: 6px;
+    }
+
+    .bar-label {
+        width: 85px;
+        min-width: 85px;
+        font-size: 12px;
+    }
+
+    .bar-value {
+        width: 65px;
+        min-width: 65px;
+        font-size: 11px;
+    }
+}

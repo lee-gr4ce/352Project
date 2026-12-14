@@ -67,315 +67,128 @@
 
     </div>
 
-    <!-- Daily Screen-Time Chart -->
-    <div class="chart-card">
-        <h2>Daily Screen-Time Trends</h2>
-        <div class="chart-container">
-            <canvas id="dailyChart"></canvas>
-        </div>
-    </div>
+    
+<!-- Daily Screen-Time Trends -->
+<div class="chart-card">
+    <h2>Daily Screen-Time Trends</h2>
 
-    <!-- Daily Application Usage Chart -->
-    <div class="chart-card">
-        <h2>Daily Screen Time by Application</h2>
-        <div class="chart-container">
-            <canvas id="dailyAppChart"></canvas>
-        </div>
-    </div>
+    {% set max_daily = namespace(value=1) %}
+    {% for item in daily_totals %}
+        {% if item.minutes > max_daily.value %}
+            {% set max_daily.value = item.minutes %}
+        {% endif %}
+    {% endfor %}
 
-    <!-- Weekly Application Usage Chart -->
-    <div class="chart-card">
-        <h2>Weekly Application Usage</h2>
-
-        {% if top_apps %}
-            <div class="chart-container">
-                <canvas id="appChart"></canvas>
+    {% for item in daily_totals %}
+        <div class="bar-row">
+            <span class="bar-label">{{ item.day }}</span>
+            <div class="bar-track">
+                <div class="bar daily-bar"
+                     style="width: {{ (item.minutes / max_daily.value * 100)|round }}%">
+                </div>
             </div>
+            <span class="bar-value">
+                {{ item.minutes // 60 }}h {{ item.minutes % 60 }}m
+            </span>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- Daily Screen Time by Application -->
+<div class="chart-card">
+    <h2>Daily Screen Time by Application</h2>
+
+    {% for day in daily_app_usage %}
+        <h3>{{ day.day }}</h3>
+
+        {% set day_total = namespace(value=0) %}
+        {% for app in day.applications %}
+            {% set day_total.value = day_total.value + app.minutes %}
+        {% endfor %}
+
+        {% if day_total.value > 0 %}
+            {% for app in day.applications %}
+                {% if app.minutes > 0 %}
+                    <div class="bar-row">
+                        <span class="bar-label">{{ app.name }}</span>
+                        <div class="bar-track">
+                            <div class="bar app-bar"
+                                 style="width: {{ (app.minutes / day_total.value * 100)|round }}%">
+                            </div>
+                        </div>
+                        <span class="bar-value">
+                            {{ app.minutes // 60 }}h {{ app.minutes % 60 }}m
+                        </span>
+                    </div>
+                {% endif %}
+            {% endfor %}
         {% else %}
-            <p>No application usage recorded yet.</p>
+            <p>No application usage recorded.</p>
         {% endif %}
-    </div>
+    {% endfor %}
+</div>
 
-    <!-- Category Breakdown Chart -->
-    <div class="chart-card">
-        <h2>Screen Time by Category</h2>
+<!-- Weekly Application Usage -->
+<div class="chart-card">
+    <h2>Weekly Application Usage</h2>
 
-        {% if category_totals %}
-            <div class="chart-container">
-                <canvas id="categoryChart"></canvas>
+    {% if top_apps %}
+        {% set max_app = namespace(value=1) %}
+        {% for name, minutes in top_apps %}
+            {% if minutes > max_app.value %}
+                {% set max_app.value = minutes %}
+            {% endif %}
+        {% endfor %}
+
+        {% for name, minutes in top_apps %}
+            <div class="bar-row">
+                <span class="bar-label">{{ name }}</span>
+                <div class="bar-track">
+                    <div class="bar weekly-bar"
+                         style="width: {{ (minutes / max_app.value * 100)|round }}%">
+                    </div>
+                </div>
+                <span class="bar-value">
+                    {{ minutes // 60 }}h {{ minutes % 60 }}m
+                </span>
             </div>
-        {% else %}
-            <p>No category usage recorded yet.</p>
+        {% endfor %}
+    {% else %}
+        <p>No application usage recorded yet.</p>
+    {% endif %}
+</div>
+
+<!-- Screen Time by Category -->
+<div class="chart-card">
+    <h2>Screen Time by Category</h2>
+
+    {% set max_category = namespace(value=1) %}
+    {% for category, minutes in category_totals.items() %}
+        {% if minutes > max_category.value %}
+            {% set max_category.value = minutes %}
         {% endif %}
-    </div>
+    {% endfor %}
 
-        <script>
-
-        function formatTime(minutes) {
-            const hours = Math.floor(minutes / 60);
-            const remainingMinutes = minutes % 60;
-
-            return hours + "h " + remainingMinutes + "m";
-        }
-
-        // DAILY SCREEN-TIME DATA
-
-        const dailyLabels = [
-            {% for item in daily_totals %}
-                {{ item.day | tojson }}{% if not loop.last %},{% endif %}
-            {% endfor %}
-        ];
-
-        const dailyValues = [
-            {% for item in daily_totals %}
-                {{ item.minutes }}{% if not loop.last %},{% endif %}
-            {% endfor %}
-        ];
-
-        new Chart(document.getElementById("dailyChart"), {
-            type: "bar",
-
-            data: {
-                labels: dailyLabels,
-                datasets: [{
-                    label: "Screen Time",
-                    data: dailyValues,
-                    backgroundColor: "#8299c7",
-                    borderRadius: 6
-                }]
-            },
-
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-
-                plugins: {
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                return formatTime(context.raw);
-                            }
-                        }
-                    }
-                },
-
-                scales: {
-                    y: {
-                        beginAtZero: true,
-
-                        ticks: {
-                            callback: function(value) {
-                                return formatTime(value);
-                            }
-                        },
-
-                        title: {
-                            display: true,
-                            text: "Screen Time"
-                        }
-                    }
-                }
-            }
-        });
-
-
-        // WEEKLY APPLICATION USAGE DATA
-
-        const appLabels = [
-            {% for name, minutes in top_apps %}
-                {{ name | tojson }}{% if not loop.last %},{% endif %}
-            {% endfor %}
-        ];
-
-        const appValues = [
-            {% for name, minutes in top_apps %}
-                {{ minutes }}{% if not loop.last %},{% endif %}
-            {% endfor %}
-        ];
-
-        {% if top_apps %}
-
-        new Chart(document.getElementById("appChart"), {
-            type: "bar",
-
-            data: {
-                labels: appLabels,
-                datasets: [{
-                    label: "Screen Time",
-                    data: appValues,
-                    backgroundColor: "#91b5a3",
-                    borderRadius: 6
-                }]
-            },
-
-            options: {
-                indexAxis: "y",
-                responsive: true,
-                maintainAspectRatio: false,
-
-                plugins: {
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                return formatTime(context.raw);
-                            }
-                        }
-                    }
-                },
-
-                scales: {
-                    x: {
-                        beginAtZero: true,
-
-                        ticks: {
-                            callback: function(value) {
-                                return formatTime(value);
-                            }
-                        },
-
-                        title: {
-                            display: true,
-                            text: "Screen Time"
-                        }
-                    }
-                }
-            }
-        });
-
-        {% endif %}
-
-
-        // CATEGORY USAGE DATA
-
-        const categoryLabels = [
-            {% for category, minutes in category_totals.items() if minutes > 0 %}
-                {{ category | tojson }}{% if not loop.last %},{% endif %}
-            {% endfor %}
-        ];
-
-        const categoryValues = [
-            {% for category, minutes in category_totals.items() if minutes > 0 %}
-                {{ minutes }}{% if not loop.last %},{% endif %}
-            {% endfor %}
-        ];
-
-        {% if category_totals %}
-
-        new Chart(document.getElementById("categoryChart"), {
-            type: "doughnut",
-
-            data: {
-                labels: categoryLabels,
-                datasets: [{
-                    data: categoryValues
-                }]
-            },
-
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-
-                plugins: {
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                return context.label + ": " + formatTime(context.raw);
-                            }
-                        }
-                    },
-
-                    legend: {
-                        position: "bottom"
-                    }
-                }
-            }
-        });
-
-        {% endif %}
-
-
-        // DAILY APPLICATION USAGE CHART
-
-        const appNames = {{ app_names | tojson }};
-        const dailyAppUsage = {{ daily_app_usage | tojson }};
-
-        const appColors = [
-            "#8299c7",
-            "#91b5a3",
-            "#e8a0a0",
-            "#e9c66b",
-            "#a68bd4",
-            "#70bfc1",
-            "#e6a15c",
-            "#9ca3af"
-        ];
-
-        const dailyAppDatasets = appNames.map((appName, index) => ({
-            label: appName,
-
-            data: dailyAppUsage.map(day => {
-                const app = day.applications.find(
-                    item => item.name === appName
-                );
-
-                return app ? app.minutes : 0;
-            }),
-
-            backgroundColor: appColors[index % appColors.length]
-        }));
-
-        new Chart(document.getElementById("dailyAppChart"), {
-            type: "bar",
-
-            data: {
-                labels: dailyAppUsage.map(day => day.day),
-                datasets: dailyAppDatasets
-            },
-
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-
-                scales: {
-                    x: {
-                        stacked: true
-                    },
-
-                    y: {
-                        stacked: true,
-                        beginAtZero: true,
-
-                        title: {
-                            display: true,
-                            text: "Screen Time"
-                        },
-
-                        ticks: {
-                            callback: function(value) {
-                                return formatTime(value);
-                            }
-                        }
-                    }
-                },
-
-                plugins: {
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                return context.dataset.label + ": " +
-                                    formatTime(context.raw);
-                            }
-                        }
-                    },
-
-                    legend: {
-                        position: "bottom"
-                    }
-                }
-            }
-        });
-
-    </script>
+    {% if category_totals %}
+        {% for category, minutes in category_totals.items() %}
+            {% if minutes > 0 %}
+                <div class="bar-row">
+                    <span class="bar-label">{{ category }}</span>
+                    <div class="bar-track">
+                        <div class="bar category-bar"
+                             style="width: {{ (minutes / max_category.value * 100)|round }}%">
+                        </div>
+                    </div>
+                    <span class="bar-value">
+                        {{ minutes // 60 }}h {{ minutes % 60 }}m
+                    </span>
+                </div>
+            {% endif %}
+        {% endfor %}
+    {% else %}
+        <p>No category usage recorded yet.</p>
+    {% endif %}
+</div>
 
 </body>
 </html>

@@ -97,8 +97,7 @@
     "rinny": {
         "biggest_responsibility": "Academic responsibilities",
         "upcoming_deadlines": [
-            "Exams or quizzes",
-            "Job interviews"
+            "Exams or quizzes"
         ],
         "deadline_timing": "Within a week",
         "status": "Student",
@@ -109,9 +108,7 @@
             "Spending time with family and friends"
         ],
         "interests": [
-            "Business",
-            "Technology",
-            "Health and fitness"
+            "Personal development"
         ],
         "recommendations": {
             "Short-form videos (under 2 minutes)": "1",

@@ -125,12 +125,12 @@ def create_recommendations():
            app_totals.get(name, 0) for name in app_list
        )
 
-   # Find the five most-used applications
+   #  Find all applications, sorted by weekly usage
    top_apps = sorted(
        app_totals.items(),
        key=lambda item: item[1],
        reverse=True
-   )[:5]
+   )
 
    # Create personalized suggestions
    tips = []
@@ -297,6 +297,7 @@ def dashboard():
 
     # Calculate daily screen time, weekly total, and app usage
     daily_totals = []
+    daily_app_usage = []
     weekly_total = 0
     app_totals = {}
     category_totals = {}
@@ -312,10 +313,25 @@ def dashboard():
 
         weekly_total += daily_minutes
 
+        day_apps = []
+
         for app in day_data.get("applications", []):
             name = app.get("name", "Unknown")
             minutes = app.get("total_minutes", 0)
+
+            # Add application usage to the weekly total
             app_totals[name] = app_totals.get(name, 0) + minutes
+
+            day_apps.append({
+                "name": name,
+                "minutes": minutes
+            })
+
+        daily_app_usage.append({
+            "day": day,
+            "total_minutes": daily_minutes,
+            "applications": day_apps
+        })
 
     # Calculate the average using days that have been entered
     completed_days = sum(
@@ -324,6 +340,29 @@ def dashboard():
 
     daily_average = (
         weekly_total / completed_days if completed_days > 0 else 0
+    )
+
+    # Load this user's questionnaire answers
+    all_questionnaire_data = load_data(QUESTIONNAIRE_FILE)
+    questionnaire_answers = all_questionnaire_data.get(username, {})
+
+    # Calculate total recorded application usage
+    total_app_minutes = sum(app_totals.values())
+
+    application_priorities = []
+
+    # Show the highest-priority applications first
+    priority_order = {
+        "High": 0,
+        "Medium": 1,
+        "Low": 2
+    }
+
+    application_priorities.sort(
+        key=lambda item: (
+            priority_order[item["priority"]],
+            -item["minutes"]
+        )
     )
 
     # Organize app usage by category
@@ -337,7 +376,7 @@ def dashboard():
         app_totals.items(),
         key=lambda item: item[1],
         reverse=True
-    )[:5]
+    )
 
     # Find the largest daily value for the bar chart
     max_daily_minutes = max(
@@ -345,16 +384,18 @@ def dashboard():
     )
 
     return render_template(
-        "dashboard.html",
+         "dashboard.html",
         daily_totals=daily_totals,
+        daily_app_usage=daily_app_usage,
+        app_names=list(app_totals.keys()),
         weekly_total=weekly_total,
         daily_average=daily_average,
         completed_days=completed_days,
         top_apps=top_apps,
         category_totals=category_totals,
+        application_priorities=application_priorities,
         max_daily_minutes=max_daily_minutes
     )
-
 # Recommendations page
 @app.route("/recommendations")
 def recommendations():
@@ -792,8 +833,8 @@ def questionnaire():
 
 
         # Validate Question 6
-        if len(interests) != 3:
-            errors["interests"] = "Please select exactly 3 topics."
+        if len(interests) < 1 or len(interests) > 3:
+            errors["interests"] = "Please select between 1 and 3 topics."
 
 
         # Get Question 7 rankings

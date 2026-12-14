@@ -51,10 +51,11 @@
             <p class="error">{{ errors['biggest_responsibility'] }}</p>
         {% endif %}
 
-        <h3>2. Do you have any upcoming commitments that require your attention?</h3>
+        <h3>2. Do you have any upcoming deadlines or important responsibilities?</h3>
 
         {% for option in [
-            "Exams, quizzes, or school projects",
+            "Exams or quizzes",
+            "School assignments or projects",
             "Work-related deadlines",
             "Job interview or application",
             "Family or personal commitments",
@@ -75,7 +76,7 @@
             <p class="error">{{ errors['upcoming_deadlines'] }}</p>
         {% endif %}
 
-        <h3>3. When is your next upcoming commitment?</h3>
+        <h3>3. When is your next upcoming deadline?</h3>
 
         {% for option in [
             "Within 24 hours",
@@ -161,7 +162,9 @@
 
         {% for option in [
             "Studying or learning",
+            "Exercising or fitness",
             "Developing professional skills",
+            "Spending time with family and friends",
             "Pursuing hobbies",
             "Resting and relaxing"
         ] %}
@@ -189,6 +192,7 @@
         {% for option in [
             "Business",
             "Technology",
+            "Health and fitness",
             "Science",
             "Language learning",
             "Arts",
@@ -218,9 +222,9 @@
         {% set recommendations = [
             ("Short-form videos (under 2 minutes)", "recommendation_short_videos"),
             ("Tutorials and learning resources", "recommendation_tutorials"),
-            ("Productivity tips", "recommendation_productivity"),
-            ("Time management strategies", "recommendation_time_management"),
-            ("Mindfulness and focus exercises", "recommendation_mindfulness"),
+            ("Study techniques", "recommendation_study"),
+            ("Fitness videos", "recommendation_fitness"),
+            ("Creative activities", "recommendation_creative")
         ] %}
 
         {% for option, field in recommendations %}
@@ -252,7 +256,7 @@
             <p class="error">{{ errors['recommendations'] }}</p>
         {% endif %}
 
-        <h3>8. Which applications are important for your daily responsibilities?</h3>
+        <h3>8. Which applications do you need for your daily responsibilities?</h3>
 
         {% for option in [
             "School or educational applications",
@@ -357,6 +361,7 @@
             "I want to become more productive.",
             "I want to focus on my personal goals.",
             "I want to develop healthier digital habits.",
+            "I want more time for offline activities."
         ] %}
 
             <label>

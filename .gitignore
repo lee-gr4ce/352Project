@@ -1,4 +1,4 @@
 .env
-data
+data/
 users.json
 __pycache__/

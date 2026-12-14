@@ -1,12 +1,12 @@
 import json
 import os
-from xml.parsers.expat import errors
 
 from flask import Flask, render_template, redirect, url_for, request, session
 from werkzeug.datastructures import MultiDict
 from werkzeug.security import generate_password_hash, check_password_hash
 from dotenv import load_dotenv
 from pathlib import Path
+from functions import applications, load_data, save_data, create_recommendations
 
 # Flask configuration
 load_dotenv()
@@ -16,6 +16,8 @@ app.secret_key = os.environ["SECRET_KEY"]
 
 # Location of user account data
 USERS_FILE = Path(__file__).resolve().parent / "users.json"
+if not USERS_FILE.exists():
+    save_data(USERS_FILE, {})
 
 # Create data folder
 os.makedirs("data", exist_ok=True)
@@ -34,250 +36,6 @@ days = [
     "Saturday",
     "Sunday"
 ]
-
-
-# Application categories
-applications = {
-    "Social Media": [
-        "TikTok",
-        "Instagram",
-        "Facebook",
-        "Snapchat",
-        "X",
-        "Other Social Media"
-    ],
-
-    "Gaming": [
-        "All Games"
-    ],
-
-    "Entertainment": [
-        "YouTube",
-        "Netflix",
-        "Disney+",
-        "Other Entertainment"
-    ],
-
-    "Communication": [
-        "Messages",
-        "WhatsApp",
-        "Gmail",
-        "Other"
-    ],
-
-    "Productivity": [
-        "Office 365",
-        "Google Drive",
-        "Calendar",
-        "Slack"
-    ],
-
-    "Shopping": [
-        "Amazon",
-        "SHEIN",
-        "Temu",
-        "Other Shopping"
-    ],
-
-    "Other": [
-        "Other Applications"
-    ]
-}
-
-
-# Load saved information from JSON
-def load_data(filename):
-    try:
-        with open(filename, "r", encoding="utf-8") as file:
-            return json.load(file)
-    except (FileNotFoundError, json.JSONDecodeError):
-        return {}
-
-
-# Save information to JSON
-def save_data(filename, data):
-    with open(filename, "w", encoding="utf-8") as file:
-        json.dump(data, file, indent=4)
-
-# Create personalized recommendations
-def create_recommendations():
-
-   # Load saved information
-   screen_time_data = load_data(SCREEN_TIME_FILE)
-   questionnaire_data = load_data(QUESTIONNAIRE_FILE)
-
-   # Calculate total weekly screen time and app usage
-   weekly_total = 0
-   app_totals = {}
-   category_totals = {}
-
-   for day_data in screen_time_data.values():
-       weekly_total += day_data.get("total_time", 0)
-
-       for app in day_data.get("applications", []):
-           name = app["name"]
-           minutes = app.get("total_minutes", 0)
-           app_totals[name] = app_totals.get(name, 0) + minutes
-
-   # Organize application usage by category
-   for category, app_list in applications.items():
-
-       category_totals[category] = sum(
-           app_totals.get(name, 0) for name in app_list
-       )
-
-   #  Find all applications, sorted by weekly usage
-   top_apps = sorted(
-       app_totals.items(),
-       key=lambda item: item[1],
-       reverse=True
-   )
-
-   # Create personalized suggestions
-   tips = []
-
-   if top_apps:
-       top_app = top_apps[0][0]
-       tips.append(
-           f"You spend the most time on {top_app}. "
-           "Try setting a daily time limit for this application."
-       )
-
-   # Give suggestions based on the most-used category
-   if category_totals and max(category_totals.values()) > 0:
-
-       top_category = max(
-           category_totals,
-           key=category_totals.get
-       )
-
-       category_tips = {
-           "Social Media": "Try setting specific times to check social media instead of opening it throughout the day.",
-           "Gaming": "Try planning gaming sessions ahead of time to balance entertainment with other activities.",
-           "Entertainment": "Consider setting a limit for streaming and entertainment applications.",
-           "Shopping": "Try turning off shopping notifications to reduce unnecessary app usage.",
-           "Communication": "Set aside specific times to check non-urgent messages.",
-           "Education": "Balance educational screen time with offline activities.",
-           "Productivity": "Set specific times for productive tasks and take regular breaks.",
-           "Other": "Review your application usage and identify which activities you can reduce."
-       }
-       tips.append(category_tips.get(top_category, ""))
-
-   # Give suggestions based on the user's focus areas
-   focus_tips = {
-       "Studying or learning": "Schedule dedicated study sessions and keep distracting applications closed.",
-       "Exercising or fitness": "Set aside time for exercise and consider keeping your phone away during workouts.",
-       "Developing professional skills": "Use some of your available screen time for career development and learning.",
-       "Spending time with family and friends": "Try creating phone-free time when spending time with others.",
-       "Pursuing hobbies": "Set aside time for offline hobbies and activities.",
-       "Resting and relaxing": "Create time to relax without constantly checking your phone."
-   }
-
-   focus_areas = questionnaire_data.get("focus_areas", [])
-
-   for focus in focus_areas:
-       if focus in focus_tips:
-           tips.append(focus_tips[focus])
-
-   # Create personalized time allocation suggestions
-   time_allocation = {
-       "Studying or learning": "Use your saved time to study, review notes, or learn something new.",
-       "Exercising or fitness": "Set aside time for workouts, walking, or other physical activities.",
-       "Developing professional skills": "Use your extra time to develop career skills.",
-       "Spending time with family and friends": "Plan phone-free activities with family and friends.",
-       "Pursuing hobbies": "Spend more time on hobbies such as reading, cooking, or creative activities.",
-       "Resting and relaxing": "Use some of your saved time to relax and rest."
-   }
-
-   allocation_suggestions = []
-
-   for focus in focus_areas:
-       if focus in time_allocation:
-           allocation_suggestions.append({
-               "area": focus,
-               "suggestion": time_allocation[focus]
-           })
-
-   # Create educational resource suggestions based on interests
-   interest_resources = {
-       "Business": [
-           "Introduction to Business and Entrepreneurship",
-           "Understanding Marketing and Finance"
-       ],
-       "Technology": [
-           "Introduction to Technology and Programming",
-           "Understanding Artificial Intelligence"
-       ],
-       "Health and fitness": [
-           "Healthy Habits and Daily Exercise",
-           "Understanding Nutrition and Wellness"
-       ],
-       "Science": [
-           "Introduction to Scientific Discoveries",
-           "Exploring Everyday Science"
-       ],
-       "Language learning": [
-           "Building Vocabulary in a New Language",
-           "Practicing Everyday Conversations"
-       ],
-       "Arts": [
-           "Exploring Art and Creativity",
-           "Introduction to Drawing and Design"
-       ],
-       "Personal development": [
-           "Building Better Daily Habits",
-           "Time Management and Productivity"
-       ]
-   }
-
-   # Read the user's preferred recommendation types
-   recommendation_type_fields = {
-        "recommendation_short_videos": "Short-form videos (under 2 minutes)",
-        "recommendation_tutorials": "Tutorials and learning resources",
-        "recommendation_productivity": "Productivity tips",
-        "recommendation_time_management": "Time management strategies",
-        "recommendation_mindfulness": "Mindfulness and focus exercises"
-    }
-
-   saved_rankings = questionnaire_data.get("recommendations", {})
-   preferred_types = []
-   for field, label in recommendation_type_fields.items():
-       rank = saved_rankings.get(field)
-       if rank:
-           preferred_types.append((int(rank), label))
-
-   # Sort recommendation types by the user's ranking
-   preferred_types.sort(key=lambda item: item[0])
-
-   # Use the user's first preference
-   preferred_format = (
-       preferred_types[0][1]
-       if preferred_types
-       else "Learning resource"
-   )
-
-   # Create educational resources based on selected interests
-   educational_resources = []
-
-   for interest in questionnaire_data.get("interests", []):
-       resources = interest_resources.get(interest, [])
-       for resource in resources:
-           educational_resources.append({
-               "interest": interest,
-               "title": resource,
-               "type": preferred_format
-           })
-
-   # Return all recommendation information
-   return {
-       "weekly_total": weekly_total,
-       "top_apps": top_apps,
-       "tips": tips,
-       "reduction_goal": questionnaire_data.get("reduction_goal", ""),
-       "focus_areas": focus_areas,
-       "allocation_suggestions": allocation_suggestions,
-       "educational_resources": educational_resources
-   }
 
 # Dashboard and analytics page
 @app.route("/dashboard")
@@ -401,12 +159,41 @@ def dashboard():
 @app.route("/recommendations")
 def recommendations():
 
-   recommendation_data = create_recommendations()
+    if "username" not in session:
+        return redirect(url_for("home"))
 
-   return render_template(
-       "recommendations.html",
-       data=recommendation_data
-   )
+    username = session["username"]
+
+    # Load the current user's saved information
+    screen_time_data = load_data(SCREEN_TIME_FILE).get(username, {})
+    questionnaire_data = load_data(QUESTIONNAIRE_FILE).get(username, {})
+
+    # Retrieve optional search keywords
+    keyword = request.args.get("keyword", "").strip()
+
+    recommendation_data = create_recommendations(
+        screen_time_data,
+        questionnaire_data,
+        keyword
+    )
+
+    return render_template(
+        "recommendations.html",
+        data=recommendation_data,
+        keyword=keyword
+    )
+
+    # Generate personalized recommendations
+    recommendation_data = create_recommendations(
+        screen_time_data,
+        questionnaire_data
+    )
+
+    return render_template(
+        "recommendations.html",
+        data=recommendation_data
+    )
+
 # Starting page
 @app.route("/", methods=["GET", "POST"])
 def home():

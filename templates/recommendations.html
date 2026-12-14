@@ -82,31 +82,40 @@
    {% endif %}
 
    <hr>
-   <h2>Educational Resources for You</h2>
-   <p>
-       Based on your interests and preferred recommendation types,
-       here are some learning resources you may enjoy.
-   </p>
-   {% if data.educational_resources %}
-       {% for resource in data.educational_resources %}
-          <h3>
-               <a href="https://www.youtube.com/results?search_query={{ resource.title | urlencode }}"
-                  target="_blank">
-                  {{ resource.title }}
-               </a>
-           </h3>
-           <p>
-               <strong>Interest:</strong>
-               {{ resource.interest }}
-           </p>
-           <p>
-               <strong>Preferred format:</strong>
-               {{ resource.type }}
-           </p>
-       {% endfor %}
-   {% else %}
-       <p>No educational resources are available yet.</p>
-   {% endif %}
+    <h2>Educational Resources for You</h2>
+    <p>
+        Based on your interests and preferred recommendation types,
+        here are some learning resources you may enjoy.
+    </p>
+
+    <!-- Keyword search -->
+    <form action="{{ url_for('recommendations') }}" method="GET">
+        <label for="keyword">Enter keywords for more specific results!</label>
+        <input
+            type="text"
+            id="keyword"
+            name="keyword"
+            placeholder="e.g. Network security"
+            value="{{ keyword }}"
+        >
+        <button type="submit">Search</button>
+        <a href="{{ url_for('recommendations') }}">Reset Search</a>
+    </form>
+
+    <!-- Display recommended YouTube videos -->
+    {% if data.educational_resources %}
+        {% for video in data.educational_resources %}
+            <div class="video-card">
+                <a href="{{ video.url }}" target="_blank" rel="noopener noreferrer">
+                    <img src="{{ video.thumbnail }}" alt="{{ video.title }}">
+                    <h3>{{ video.title }}</h3>
+                </a>
+                <p>{{ video.channel }}</p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No educational resources are currently available.</p>
+    {% endif %}
    <hr>
    <p>Keep working toward healthier screen-time habits!</p>
 </body>

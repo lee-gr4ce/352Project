@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>ReFocus | Weekly Progress</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css.css') }}">
+</head>
+<body>
+    <h1>ReFocus</h1>
+    <nav>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('recommendations') }}">Recommendations</a>
+        <a href="{{ url_for('progress') }}">Weekly Progress</a>
+    </nav>
+    <h2>Your Weekly Progress</h2>
+    {% if reports %}
+        <h3>Progress Overview</h3>
+        <p>Weeks recorded: {{ reports | length }}</p>
+        {% if reports | length >= 2 %}
+            <p>
+                Overall screen time reduction:
+                {{ (overall_improvement / 60) | round(1) }} hours
+            </p>
+
+            <p>
+                Percentage improvement:
+                {{ percentage_improvement | round(1) }}%
+            </p>
+        {% endif %}
+
+        <h3>Weekly Screen Time</h3>
+        {% for report in reports %}
+            <div class="bar-row">
+                <span>{{ report.week }}</span>
+                <progress
+                    value="{{ report.weekly_total }}"
+                    max="{{ max_minutes }}">
+                </progress>
+                <span>
+                    {{ (report.weekly_total / 60) | round(1) }} hrs
+                </span>
+            </div>
+        {% endfor %}
+
+        <h3>Weekly History</h3>
+
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>Week Starting</th>
+                    <th>Screen Time</th>
+                    <th>Daily Average</th>
+                    <th>Improvement</th>
+                    <th>Previous Goal</th>
+                    <th>Report</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for report in reports %}
+                    <tr>
+                        <td>{{ report.week }}</td>
+                        <td>
+                            {{ (report.weekly_total / 60) | round(1) }} hrs
+                        </td>
+
+                        <td>
+                            {{ (report.daily_average / 60) | round(1) }} hrs
+                        </td>
+
+                        <td>
+                            {% if loop.first %}
+                                Baseline
+                            {% elif report.improvement > 0 %}
+                                Reduced by
+                                {{ (report.improvement / 60) | round(1) }} hrs
+                            {% elif report.improvement < 0 %}
+                                Increased by
+                                {{ (-report.improvement / 60) | round(1) }} hrs
+                            {% else %}
+                                No change
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if report.goal_achieved is none %}
+                                N/A
+                            {% elif report.goal_achieved %}
+                                Achieved
+                            {% else %}
+                                Not achieved
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <a href="{{ url_for('weekly_report', week=report.week) }}">
+                                View Report
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>You have not saved any weekly reports yet.</p>
+        <a href="{{ url_for('recommendations') }}">
+            View Recommendations
+        </a>
+    {% endif %}
+</body>
+</html>

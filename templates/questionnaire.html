@@ -6,6 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ReFocus Questionnaire</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css.css') }}">
 </head>
 
 <body>
@@ -13,14 +14,15 @@
     <h1>ReFocus Questionnaire</h1>
 
     <p>
-        Please answer these questions so we can create
-        personalized screen-time recommendations for you.
+        Please answer these questions so we can create personalized screen-time recommendations for you.
     </p>
 
-    <form action="{{ url_for('questionnaire') }}" method="POST">
+    <form action="{{ url_for('questionnaire') }}" method="POST" nonvalidate>
 
-        {% if error %}
-            <p>{{ error }}</p>
+        {% if errors %}
+            <p class="error">
+                Please correct the {{ errors|length }} error(s) below.
+            </p>
         {% endif %}
 
 
@@ -30,19 +32,25 @@
             "Academic responsibilities",
             "Work or career responsibilities",
             "Personal responsibilities",
-            "Family responsibilities"
+            "Family responsibilities",
+            "No upcoming deadlines or responsibilities"
         ] %}
 
             <label>
-                <input type="radio"
-                       name="biggest_responsibility"
-                       value="{{ option }}"
-                       required>
+                <input type="radio" name="biggest_responsibility" value="{{ option }}"
+                    {% if form_data.get('biggest_responsibility') == option %}
+                        checked
+                    {% endif %}
+                    required>
                 {{ option }}
             </label><br>
 
         {% endfor %}
-
+        
+        <!-- Display inline error -->
+        {% if errors.get('biggest_responsibility') %}
+            <p class="error">{{ errors['biggest_responsibility'] }}</p>
+        {% endif %}
 
         <h3>2. Do you have any upcoming deadlines or important responsibilities?</h3>
 
@@ -50,19 +58,24 @@
             "Exams or quizzes",
             "School assignments or projects",
             "Work-related deadlines",
-            "Job interviews",
+            "Job interview or application",
+            "Family or personal commitments",
             "No upcoming deadlines or responsibilities"
         ] %}
 
             <label>
-                <input type="checkbox"
-                       name="upcoming_deadlines"
-                       value="{{ option }}">
+                <input type="checkbox" name="upcoming_deadlines" value="{{ option }}"
+                    {% if option in form_data.getlist('upcoming_deadlines') %}
+                        checked
+                    {% endif %}>
                 {{ option }}
             </label><br>
 
         {% endfor %}
 
+        {% if errors.get('upcoming_deadlines') %}
+            <p class="error">{{ errors['upcoming_deadlines'] }}</p>
+        {% endif %}
 
         <h3>3. When is your next upcoming deadline?</h3>
 
@@ -71,18 +84,25 @@
             "Within 2–3 days",
             "Within a week",
             "Within a month",
+            "More than a month away",
             "No specific deadline"
         ] %}
 
             <label>
                 <input type="radio"
                        name="deadline_timing"
-                       value="{{ option }}">
+                       value="{{ option }}"
+                       {% if form_data.get('deadline_timing') == option %}
+                           checked
+                       {% endif %}>
                 {{ option }}
             </label><br>
 
         {% endfor %}
 
+        {% if errors.get('deadline_timing') %}
+        <p class="error">{{ errors['deadline_timing'] }}</p>
+        {% endif %}
 
         <h3>4. Which best describes your current status?</h3>
 
@@ -98,30 +118,44 @@
                 <input type="radio"
                        name="status"
                        value="{{ option }}"
-                       required>
+                       {% if form_data.get('status') == option %}
+                           checked
+                       {% endif %}>
                 {{ option }}
             </label><br>
 
         {% endfor %}
 
+        {% if errors.get('status') %}
+            <p class="error">{{ errors['status'] }}</p>
+        {% endif %}
+        
         <p>What is your current education level, if applicable?</p>
 
         {% for option in [
             "High school or below",
             "Undergraduate",
             "Master's",
-            "Doctorate"
+            "Doctorate",
+            "Not applicable"
         ] %}
 
             <label>
                 <input type="radio"
                        name="education_level"
-                       value="{{ option }}">
+                       value="{{ option }}"
+                       {% if form_data.get('education_level') == option %}
+                           checked
+                       {% endif %}
+                       required>
                 {{ option }}
             </label><br>
 
         {% endfor %}
 
+        {% if errors.get('education_level') %}
+            <p class="error">{{ errors['education_level'] }}</p>
+        {% endif %}
 
         <h3>5. Which areas would you like to dedicate more time to?</h3>
 
@@ -139,16 +173,22 @@
             <label>
                 <input type="checkbox"
                        name="focus_areas"
-                       value="{{ option }}">
+                       value="{{ option }}"
+                       {% if option in form_data.getlist('focus_areas') %}
+                           checked
+                       {% endif %}>
                 {{ option }}
             </label><br>
 
         {% endfor %}
 
+        {% if errors.get('focus_areas') %}
+            <p class="error">{{ errors['focus_areas'] }}</p>
+        {% endif %}
 
-        <h3>6. Which topics most closely align with your responsibilities?</h3>
+        <h3>6. What subjects or topics are related to your current responsibilities or goals that you would like help with?</h3>
 
-        <p>Select exactly 3.</p>
+        <p>Select up to 3.</p>
 
         {% for option in [
             "Business",
@@ -163,23 +203,29 @@
             <label>
                 <input type="checkbox"
                        name="interests"
-                       value="{{ option }}">
+                       value="{{ option }}"
+                       {% if option in form_data.getlist('interests') %}
+                           checked
+                       {% endif %}>
                 {{ option }}
             </label><br>
 
         {% endfor %}
 
+        {% if errors.get('interests') %}
+            <p class="error">{{ errors['interests'] }}</p>
+        {% endif %}
 
         <h3>7. What types of recommendations would you prefer?</h3>
 
         <p>Select and rank your top 3. Use each rank once.</p>
 
         {% set recommendations = [
-            ("Short-form videos (under 2 minutes)", "recommendation_short_videos"),
+            ("Short-form videos (under 4 minutes)", "recommendation_short_videos"),
             ("Tutorials and learning resources", "recommendation_tutorials"),
-            ("Study techniques", "recommendation_study"),
-            ("Fitness videos", "recommendation_fitness"),
-            ("Creative activities", "recommendation_creative")
+            ("Study techniques", "recommendation_productivity"),
+            ("Fitness videos", "recommendation_time_management"),
+            ("Creative activities", "recommendation_mindfulness")
         ] %}
 
         {% for option, field in recommendations %}
@@ -188,13 +234,28 @@
 
             <select name="{{ field }}">
                 <option value="">Not selected</option>
-                <option value="1">1st</option>
-                <option value="2">2nd</option>
-                <option value="3">3rd</option>
+
+                <option value="1"
+                    {% if form_data.get(field) == '1' %}
+                        selected
+                    {% endif %}>1st</option>
+
+                <option value="2"
+                    {% if form_data.get(field) == '2' %}
+                        selected
+                    {% endif %}>2nd</option>
+
+                <option value="3"
+                    {% if form_data.get(field) == '3' %}
+                        selected
+                    {% endif %}>3rd</option>
             </select><br>
 
         {% endfor %}
 
+        {% if errors.get('recommendations') %}
+            <p class="error">{{ errors['recommendations'] }}</p>
+        {% endif %}
 
         <h3>8. Which applications do you need for your daily responsibilities?</h3>
 
@@ -211,14 +272,62 @@
             <label>
                 <input type="checkbox"
                        name="essential_apps"
-                       value="{{ option }}">
+                       value="{{ option }}"
+                       {% if option in form_data.getlist('essential_apps') %}
+                           checked
+                       {% endif %}>
                 {{ option }}
             </label><br>
 
         {% endfor %}
 
+        {% if errors.get('essential_apps') %}
+            <p class="error">{{ errors['essential_apps'] }}</p>
+        {% endif %}
 
-        <h3>9. How much screen time would you ideally like to reduce each week?</h3>
+
+    <h3>9. What percentage of your Social Media usage is dedicated to educational purposes?</h3>
+
+    <p>If you do not use social media, you can leave this question blank.</p>
+
+        {% for option in [
+             "Less than 15%",
+            "16–49%",
+            "50–74%",
+            "75–100%"
+        ] %}
+            <label>
+                <input type="radio"
+                       name="social_education_percentage"
+                       value="{{ option }}"
+                       {% if form_data.get('social_education_percentage') == option %}
+                           checked
+                       {% endif %}>
+                {{ option }}
+            </label><br>
+        {% endfor %}
+
+    <h3>10. What percentage of your Entertainment usage is dedicated to educational purposes?</h3>
+
+    <p>If you do not use entertainment applications, you can leave this question blank.</p>
+
+        {% for option in [
+              "Less than 15%",
+              "16–49%",
+              "50–74%",
+              "75–100%"
+        ] %}
+            <label>
+                <input type="radio"
+                       name="entertainment_education_percentage"
+                       value="{{ option }}"
+                       {% if form_data.get('entertainment_education_percentage') == option %}
+                           checked
+                       {% endif %}>
+                {{ option }}
+            </label><br>
+        {% endfor %}
+        <h3>11. How much screen time would you ideally like to reduce each week?</h3>
 
         {% for option in [
             "1–2 hours",
@@ -232,14 +341,20 @@
                 <input type="radio"
                        name="reduction_goal"
                        value="{{ option }}"
+                       {% if form_data.get('reduction_goal') == option %}
+                           checked
+                       {% endif %}
                        required>
                 {{ option }}
             </label><br>
 
         {% endfor %}
 
+        {% if errors.get('reduction_goal') %}
+            <p class="error">{{ errors['reduction_goal'] }}</p>
+        {% endif %}
 
-        <h3>10. What is your main reason for wanting to reduce your screen time?</h3>
+        <h3>12. What is your main reason for wanting to reduce your screen time?</h3>
 
         {% for option in [
             "I spend too much time scrolling.",
@@ -254,12 +369,18 @@
                 <input type="radio"
                        name="reason"
                        value="{{ option }}"
+                       {% if form_data.get('reason') == option %}
+                           checked
+                       {% endif %}
                        required>
                 {{ option }}
             </label><br>
 
         {% endfor %}
 
+        {% if errors.get('reason') %}
+            <p class="error">{{ errors['reason'] }}</p>
+        {% endif %}
 
         <br>
 

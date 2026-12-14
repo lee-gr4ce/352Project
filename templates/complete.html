@@ -4,14 +4,29 @@
 <head>
     <meta charset="UTF-8">
     <title>ReFocus Complete</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css.css') }}">
 </head>
 <body>
-
+    <form action="{{ url_for('logout') }}" method="POST">
+        <button type="submit" class="logout-button">Log Out</button>
+    </form>
     <h1>Thank You!</h1>
 
     <p>Your screen-time information and questionnaire answers have been saved.</p>
 
     <p>You have completed the ReFocus setup.</p>
+
+    <h2> What's next?</h2>
+
+       <p>Explore your personalized screen-time insights and recommendations.</p>
+
+   <a href="{{ url_for('dashboard') }}">
+       <button>View Dashboard</button>
+   </a>
+
+   <a href="{{ url_for('recommendations') }}">
+       <button>View Recommendations</button>
+   </a>
 
 </body>
 </html>

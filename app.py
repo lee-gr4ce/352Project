@@ -928,6 +928,13 @@ def questionnaire():
 
         if rank is not None:
             form_data.add(field, str(rank))
+    
+    # Display the questionnaire page
+    return render_template(
+        "questionnaire.html",
+        errors={},
+        form_data=form_data
+    )
 
 # Run the Flask application
 if __name__ == "__main__":

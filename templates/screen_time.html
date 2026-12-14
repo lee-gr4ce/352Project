@@ -51,25 +51,30 @@
 
                 <h3>Total Daily Screen Time</h3>
 
-                <label for="total_hours">Hours:</label>
-                <input type="number"
-                       id="total_hours"
-                       name="total_hours"
-                       min="0"
-                       max="24"
-                       value="{{ request.form.get('total_hours', '') if request.method == 'POST' else current.get('total_hours', 0) }}"
-                       required>
+                <div class="time-inputs">
+    <div class="time-field">
+        <label for="total_hours">Hours:</label>
+        <input type="number"
+               id="total_hours"
+               name="total_hours"
+               min="0"
+               max="24"
+               value="{{ request.form.get('total_hours', '') if request.method == 'POST' else current.get('total_hours', 0) }}"
+               required>
+    </div>
 
-                <label for="total_minutes">Minutes:</label>
-                <input type="number"
-                       id="total_minutes"
-                       name="total_minutes"
-                       min="0"
-                       max="59"
-                       value="{{ request.form.get('total_minutes', '') if request.method == 'POST' else current.get('total_minutes', 0) }}"
-                       required>
-            </section>
-
+    <div class="time-field">
+        <label for="total_minutes">Minutes:</label>
+        <input type="number"
+               id="total_minutes"
+               name="total_minutes"
+               min="0"
+               max="59"
+               value="{{ request.form.get('total_minutes', '') if request.method == 'POST' else current.get('total_minutes', 0) }}"
+               required>
+    </div>
+</div>
+</section>
             <!-- Application inputs -->
             <section>
 
@@ -135,24 +140,27 @@
 
                         </select>
 
-                        <label>Hours:</label>
+                        <div class="time-inputs">
+                            <div class="time-field">
+                                <label>Hours:</label>
+                                <input type="number"
+                                    name="app_hours"
+                                    class="app-hours"
+                                    min="0"
+                                    max="24"
+                                    value="{{ hours }}">
+                        </div>
 
-                        <input type="number"
-                               name="app_hours"
-                               class="app-hours"
-                               min="0"
-                               max="24"
-                               value="{{ hours }}">
-
-                        <label>Minutes:</label>
-
-                        <input type="number"
-                               name="app_minutes"
-                               class="app-minutes"
-                               min="0"
-                               max="59"
-                               value="{{ minutes }}">
-
+                        <div class="time-field">
+                            <label>Minutes:</label>
+                            <input type="number"
+                                   name="app_minutes"
+                                   class="app-minutes"
+                                   min="0"
+                                   max="59"
+                                   value="{{ minutes }}">
+                        </div>
+                    </div>  
                         <!-- Custom application name and purpose -->
                         <div class="custom-app-section"
                              style="display: none;">

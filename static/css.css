@@ -1,6 +1,6 @@
 
 /* =================================
-   REFOCUS - CALM & FOCUSED THEME
+   1. GLOBAL STYLES
    ================================= */
 
 * {
@@ -32,7 +32,9 @@ a:hover {
     text-decoration: underline;
 }
 
-/* BUTTONS */
+/* =================================
+   2. BUTTONS & FORM INPUTS
+   ================================= */
 
 button {
     background-color: #617D6A;
@@ -49,8 +51,6 @@ button:hover {
     background-color: #496553;
 }
 
-/* FORM INPUTS */
-
 input, select {
     font-family: Arial, sans-serif;
 }
@@ -59,8 +59,6 @@ input:focus, select:focus {
     outline: 2px solid #A9BBA9;
     outline-offset: 2px;
 }
-
-/* ERROR MESSAGES */
 
 .error {
     color: #A94343;
@@ -71,7 +69,7 @@ input:focus, select:focus {
 }
 
 /* =================================
-   LOGIN AND REGISTER
+   3. LOGIN & REGISTRATION
    ================================= */
 
 .landing-container {
@@ -132,7 +130,7 @@ input:focus, select:focus {
 }
 
 /* =================================
-   SCREEN TIME INPUT
+   4. SCREEN TIME INPUT
    ================================= */
 
 header h1 {
@@ -168,23 +166,31 @@ main section {
     background: white;
     padding: 24px;
     margin: 20px 0;
-    border-radius: 14px;
-    box-shadow: 0 3px 12px rgba(52, 72, 63, 0.05);
+    border: 1px solid #D5E1D5;
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(52, 72, 63, 0.06);
 }
 
 main section h3 {
+    font-size: 22px;
     margin-top: 0;
 }
 
 main label {
     display: block;
     font-weight: 600;
+    font-size: 16px;
     margin: 10px 0 5px;
+}
+
+main p {
+    font-size: 16px;
 }
 
 main input,
 main select {
-    padding: 10px;
+    padding: 12px;
+    font-size: 16px;
     border: 1px solid #DCE5DC;
     border-radius: 8px;
     background: white;
@@ -195,9 +201,31 @@ main section > input {
     margin-right: 15px;
 }
 
+/* Hours and Minutes side-by-side layout */
+
+.time-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    width: 100%;
+}
+
+.time-field {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.time-field input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Application cards */
+
 .app-entry {
     background: #F8F9F6;
-    border: 1px solid #E5EBE3;
+    border: 1px solid #DCE5DC;
     border-radius: 12px;
     padding: 18px;
     margin: 15px 0;
@@ -205,6 +233,7 @@ main section > input {
 
 .app-entry h4 {
     color: #617D6A;
+    font-size: 18px;
     margin-top: 0;
 }
 
@@ -213,8 +242,11 @@ main section > input {
     width: 100%;
 }
 
+/* Custom application details */
+
 .custom-app-section {
     background: #F0F2ED;
+    border: 1px solid #E1E9E0;
     padding: 15px;
     margin-top: 15px;
     border-radius: 9px;
@@ -235,7 +267,7 @@ footer {
 }
 
 /* =================================
-   QUESTIONNAIRE
+   5. QUESTIONNAIRE
    ================================= */
 
 body:has(form[action*="questionnaire"]) {
@@ -244,29 +276,39 @@ body:has(form[action*="questionnaire"]) {
     padding: 0 20px;
 }
 
+body:has(form[action*="questionnaire"]) > h1 {
+    font-size: 34px;
+}
+
 form[action*="questionnaire"] {
     background: white;
     padding: 30px;
-    border-radius: 14px;
-    box-shadow: 0 3px 12px rgba(52, 72, 63, 0.05);
+    border: 1px solid #D5E1D5;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(52, 72, 63, 0.06);
 }
 
 form[action*="questionnaire"] h3 {
-    margin-top: 30px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid #E5EBE3;
+    font-size: 20px;
+    line-height: 1.5;
+    margin-top: 35px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #DCE5DC;
 }
 
 form[action*="questionnaire"] label {
     display: block;
-    padding: 8px 10px;
-    border-radius: 7px;
+    font-size: 17px;
+    line-height: 1.6;
+    padding: 10px;
+    border-radius: 8px;
     cursor: pointer;
     font-weight: normal;
+    transition: background-color 0.2s;
 }
 
 form[action*="questionnaire"] label:hover {
-    background: #F4F6F2;
+    background-color: #F4F6F2;
 }
 
 form[action*="questionnaire"] input[type="radio"],
@@ -276,9 +318,11 @@ form[action*="questionnaire"] input[type="checkbox"] {
 }
 
 form[action*="questionnaire"] select {
+    width: 100%;
     padding: 10px;
     border: 1px solid #DCE5DC;
     border-radius: 8px;
+    font-size: 16px;
 }
 
 form[action*="questionnaire"] button {
@@ -287,7 +331,7 @@ form[action*="questionnaire"] button {
 }
 
 /* =================================
-   DASHBOARD
+   6. DASHBOARD
    ================================= */
 
 .logout-button {
@@ -304,9 +348,10 @@ form[action*="questionnaire"] button {
 .stat-card,
 .chart-card {
     background: white;
-    padding: 20px;
-    border-radius: 14px;
-    box-shadow: 0 3px 12px rgba(52, 72, 63, 0.05);
+    border: 1px solid #D5E1D5;
+    padding: 24px;
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(52, 72, 63, 0.06);
 }
 
 .stat-card h3 {
@@ -322,15 +367,17 @@ form[action*="questionnaire"] button {
 }
 
 .chart-card {
-    margin: 20px 0 30px;
+    margin: 24px 0 30px;
 }
 
 .chart-card h3 {
-    margin-top: 22px;
+    font-size: 20px;
+    margin-top: 12px;
+    margin-bottom: 24px;
     color: #526B5B;
 }
 
-/* DASHBOARD CHARTS */
+/* Dashboard charts */
 
 .bar-row {
     display: flex;
@@ -381,116 +428,8 @@ form[action*="questionnaire"] button {
     text-align: right;
 }
 
-/* =================================
-   COMPLETE PAGE
-   ================================= */
+/* Recommendations section */
 
-body:has(form[action*="logout"]) {
-    max-width: 750px;
-    margin: 60px auto;
-    padding: 30px;
-}
-
-body:has(form[action*="logout"]) > h1,
-body:has(form[action*="logout"]) > h2,
-body:has(form[action*="logout"]) > p {
-    text-align: center;
-}
-
-body:has(form[action*="logout"]) > h1 {
-    margin-top: 70px;
-}
-
-body:has(form[action*="logout"]) > a {
-    display: inline-block;
-    margin: 10px 5px;
-}
-
-body:has(form[action*="logout"]) > a button {
-    min-width: 170px;
-}
-
-/* =================================
-   MOBILE RESPONSIVENESS
-   ================================= */
-
-@media (max-width: 600px) {
-    body {
-        margin: 15px;
-    }
-
-    .landing-container {
-        margin: 30px auto;
-    }
-
-    .login-container {
-        padding: 25px 20px;
-    }
-
-    main section {
-        padding: 16px;
-    }
-
-    .bar-row {
-        gap: 6px;
-    }
-
-    .bar-label {
-        width: 85px;
-        min-width: 85px;
-        font-size: 12px;
-    }
-
-    .bar-value {
-        width: 65px;
-        min-width: 65px;
-        font-size: 11px;
-    }
-
-    .navigation-buttons {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .navigation-buttons button {
-        width: 100%;
-    }
-
-    body:has(form[action*="logout"]) {
-        margin: 15px;
-        padding: 15px;
-    }
-}
-/* Completion page layout */
-body:has(form[action*="logout"]) {
-    position: relative;
-    width: 100%;
-    max-width: none;
-    min-height: 100vh;
-    margin: 0;
-    padding: 100px 30px 60px;
-    box-sizing: border-box;
-    text-align: center;
-}
-
-/* Move Log Out to the top-right */
-body:has(form[action*="logout"]) form {
-    position: absolute;
-    top: 20px;
-    right: 30px;
-    margin: 0;
-}
-
-/* Center the Dashboard and Recommendations buttons */
-body:has(form[action*="logout"]) a {
-    display: inline-block;
-    margin: 20px 8px 0;
-}
-
-body:has(form[action*="logout"]) a button {
-    min-width: 220px;
-}
-/* Recommendations button at the bottom of dashboard */
 .recommendations-section {
     text-align: center;
     margin: 40px auto;
@@ -521,4 +460,199 @@ body:has(form[action*="logout"]) a button {
 
 .recommendations-button:hover {
     background-color: #4F6958;
+    text-decoration: none;
+}
+
+/* =================================
+   7. COMPLETION PAGE
+   ================================= */
+
+body:has(form[action*="logout"]) {
+    position: relative;
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    margin: 0;
+    padding: 90px 30px 60px;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+/* Log Out button */
+
+body:has(form[action*="logout"]) form {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    margin: 0;
+}
+
+/* Completion page headings */
+
+body:has(form[action*="logout"]) > h1 {
+    font-size: 42px;
+    margin-top: 35px;
+    margin-bottom: 20px;
+}
+
+body:has(form[action*="logout"]) > h2 {
+    font-size: 30px;
+    margin-top: 25px;
+    margin-bottom: 18px;
+}
+
+/* Completion page messages */
+
+body:has(form[action*="logout"]) > p {
+    font-size: 19px;
+    line-height: 1.6;
+    margin: 16px auto;
+}
+
+/* Dashboard and Recommendations buttons */
+
+body:has(form[action*="logout"]) > a {
+    display: inline-block;
+    margin: 20px 10px;
+}
+
+body:has(form[action*="logout"]) > a button {
+    min-width: 240px;
+    padding: 15px 25px;
+    font-size: 18px;
+    border-radius: 10px;
+}
+
+/* =================================
+   8. MOBILE RESPONSIVENESS
+   ================================= */
+
+@media (max-width: 600px) {
+
+    body {
+        margin: 15px;
+    }
+
+    .landing-container {
+        margin: 30px auto;
+    }
+
+    .login-container {
+        padding: 25px 20px;
+    }
+
+    main section {
+        padding: 16px;
+    }
+
+    .time-inputs {
+        gap: 12px;
+    }
+
+    .bar-row {
+        gap: 6px;
+    }
+
+    .bar-label {
+        width: 85px;
+        min-width: 85px;
+        font-size: 12px;
+    }
+
+    .bar-value {
+        width: 65px;
+        min-width: 65px;
+        font-size: 11px;
+    }
+
+    .navigation-buttons {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .navigation-buttons button {
+        width: 100%;
+    }
+
+    body:has(form[action*="logout"]) {
+        margin: 0;
+        padding: 90px 15px 40px;
+    }
+
+    body:has(form[action*="logout"]) > h1 {
+        font-size: 34px;
+    }
+
+    body:has(form[action*="logout"]) > h2 {
+        font-size: 26px;
+    }
+
+    body:has(form[action*="logout"]) > p {
+        font-size: 17px;
+    }
+
+    body:has(form[action*="logout"]) > a {
+        display: block;
+        margin: 15px auto;
+    }
+
+    body:has(form[action*="logout"]) > a button {
+        width: 100%;
+        max-width: 280px;
+        min-width: 0;
+    }
+
+    body:has(form[action*="logout"]) form {
+        right: 15px;
+        top: 15px;
+    }
+}
+/* Dashboard chart labels */
+.bar-label {
+    color: #34483F;
+    font-weight: 600;
+}
+
+/* Dashboard chart values */
+.bar-value {
+    color: #526B5B;
+    font-weight: 600;
+}
+
+/* Dashboard section headings */
+.chart-card h3 {
+    color: #34483F;
+    font-weight: 700;
+}
+/* Slightly larger font across the login page */
+body:has(form[action*="login"]) {
+    font-size: 18px;
+}
+
+body:has(form[action*="login"]) h1 {
+    font-size: 68px;
+}
+
+body:has(form[action*="login"]) h2 {
+    font-size: 38px;
+}
+
+body:has(form[action*="login"]) p {
+    font-size: 22px;
+}
+
+body:has(form[action*="login"]) label {
+    font-size: 20px;
+}
+
+body:has(form[action*="login"]) input {
+    font-size: 18px;
+}
+
+body:has(form[action*="login"]) button {
+    font-size: 20px;
+}
+
+body:has(form[action*="login"]) a {
+    font-size: 20px;
 }

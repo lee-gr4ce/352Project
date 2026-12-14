@@ -1,5 +1,6 @@
 import json
 import os
+from xml.parsers.expat import errors
 
 from flask import Flask, render_template, redirect, url_for, request, session
 from werkzeug.datastructures import MultiDict
@@ -231,12 +232,12 @@ def create_recommendations():
 
    # Read the user's preferred recommendation types
    recommendation_type_fields = {
-       "recommendation_short_videos": "Short-form videos (under 2 minutes)",
-       "recommendation_tutorials": "Tutorials and learning resources",
-       "recommendation_study": "Study techniques",
-       "recommendation_fitness": "Fitness videos",
-       "recommendation_creative": "Creative activities"
-   }
+        "recommendation_short_videos": "Short-form videos (under 2 minutes)",
+        "recommendation_tutorials": "Tutorials and learning resources",
+        "recommendation_productivity": "Productivity tips",
+        "recommendation_time_management": "Time management strategies",
+        "recommendation_mindfulness": "Mindfulness and focus exercises"
+    }
 
    saved_rankings = questionnaire_data.get("recommendations", {})
    preferred_types = []
@@ -836,14 +837,18 @@ def questionnaire():
         if len(interests) < 1 or len(interests) > 3:
             errors["interests"] = "Please select between 1 and 3 topics."
 
-
         # Get Question 7 rankings
+        recommendation_fields = [
+            "recommendation_short_videos",
+            "recommendation_tutorials",
+            "recommendation_productivity",
+            "recommendation_time_management",
+            "recommendation_mindfulness"
+        ]
+
         recommendations = {
-            "Short-form videos (under 2 minutes)": request.form.get("recommendation_short_videos"),
-            "Tutorials and learning resources": request.form.get("recommendation_tutorials"),
-            "Study techniques": request.form.get("recommendation_study"),
-            "Fitness videos": request.form.get("recommendation_fitness"),
-            "Creative activities": request.form.get("recommendation_creative")
+            field: request.form.get(field)
+            for field in recommendation_fields
         }
 
         selected_ranks = [
@@ -910,25 +915,19 @@ def questionnaire():
     # Retrieve saved recommendation rankings
     saved_rankings = saved_answers.get("recommendations", {})
 
-    recommendation_fields = {
-        "Short-form videos (under 2 minutes)": "recommendation_short_videos",
-        "Tutorials and learning resources": "recommendation_tutorials",
-        "Study techniques": "recommendation_study",
-        "Fitness videos": "recommendation_fitness",
-        "Creative activities": "recommendation_creative"
-    }
+    recommendation_fields = [
+        "recommendation_short_videos",
+        "recommendation_tutorials",
+        "recommendation_productivity",
+        "recommendation_time_management",
+        "recommendation_mindfulness"
+    ]
 
-    for label, field in recommendation_fields.items():
-        rank = saved_rankings.get(label)
+    for field in recommendation_fields:
+        rank = saved_rankings.get(field)
 
         if rank is not None:
             form_data.add(field, str(rank))
-
-    return render_template(
-        "questionnaire.html",
-        errors={},
-        form_data=form_data
-    )
 
 # Run the Flask application
 if __name__ == "__main__":

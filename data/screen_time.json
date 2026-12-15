@@ -1,46 +1,4 @@
 {
-    "grace": {
-        "Monday": {
-            "day": "Monday",
-            "total_hours": 3,
-            "total_minutes": 0,
-            "total_time": 180,
-            "applications": [
-                {
-                    "name": "Facebook",
-                    "hours": 1,
-                    "minutes": 0,
-                    "total_minutes": 60
-                },
-                {
-                    "name": "Instagram",
-                    "hours": 1,
-                    "minutes": 0,
-                    "total_minutes": 60
-                },
-                {
-                    "name": "YouTube",
-                    "hours": 0,
-                    "minutes": 20,
-                    "total_minutes": 20
-                },
-                {
-                    "name": "All Games",
-                    "hours": 0,
-                    "minutes": 20,
-                    "total_minutes": 20
-                },
-                {
-                    "name": "Other",
-                    "hours": 0,
-                    "minutes": 20,
-                    "total_minutes": 20
-                }
-            ],
-            "recorded_time": 180,
-            "remaining_time": 0
-        }
-    },
     "rin": {
         "Monday": {
             "day": "Monday",

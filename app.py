@@ -701,11 +701,12 @@ def screen_time(day):
         current=current,
         error=None
     )
-
+"""
 # Skip screen-time inputs for testing
 @app.route("/skip-to-questionnaire")
 def skip_to_questionnaire():
     return redirect(url_for("questionnaire"))
+"""
 
 # Questionnaire page
 @app.route("/questionnaire", methods=["GET", "POST"])

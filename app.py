@@ -608,25 +608,8 @@ def screen_time(day):
                     error="Please do not select the same application more than once."
                 )
 
-             # Check that application usage matches total screen time
-            if recorded_time != total_time:
-
-                diff = abs(total_time - recorded_time)
-                diff_hours, diff_minutes = divmod(diff, 60)
-
-                if recorded_time > total_time:
-                    message = (
-                        f"Your applications add up to {diff_hours}h "
-                        f"{diff_minutes}m MORE than your total daily "
-                        f"screen time. Please lower an app's time."
-                    )
-                else:
-                    message = (
-                        f"Your applications add up to {diff_hours}h "
-                        f"{diff_minutes}m LESS than your total daily "
-                        f"screen time. Please add the missing time to "
-                        f"an app."
-                    )
+            # Check application usage against total screen time
+            if recorded_time > total_time:
 
                 return render_template(
                     "screen_time.html",
@@ -635,7 +618,11 @@ def screen_time(day):
                     day_index=day_index,
                     applications=applications,
                     current=current,
-                    error=message
+                    error=(
+                        f"Your combined application usage is "
+                        f"{recorded_time} minutes, but your total daily "
+                        f"screen time is only {total_time} minutes."
+                    )
                 )
 
             # Save the day's information

@@ -38,3 +38,5 @@ Additional rules for calculating screen time reduction:
 - Essential application categories receive an additional 50% reduction in their weight.
 - Applications with higher usage are proportionally reduced.
 - Recommended reductions cannot exceed estimated noneducational usage.
+
+For YouTube API search to work for showcasing videos, you must optain a key using Google's developer kit. Paste your secret YouTube API key into the variable "YOUTUBE_API_KEY" in the .env file.

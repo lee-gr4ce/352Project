@@ -11,18 +11,27 @@
 <header class="main-header">
     <h1>ReFocus</h1>
 
-    <nav class="main-navigation">
-        <a href="{{ url_for('dashboard') }}" class="active">Dashboard</a>
-        <a href="{{ url_for('recommendations') }}">Recommendations</a>
-        <a href="{{ url_for('progress') }}">Weekly Progress</a>
-    </nav>
+        <nav class="main-navigation">
+            {% if historical %}
+                <a href="{{ url_for('weekly_dashboard', week=report_week) }}" class="active">Dashboard</a>
+                <a href="{{ url_for('weekly_report', week=report_week) }}">Recommendations</a>
+             {% else %}
+                <a href="{{ url_for('dashboard') }}" class="active">Dashboard</a>
+                <a href="{{ url_for('recommendations') }}">Recommendations</a>
+            {% endif %}
+                <a href="{{ url_for('progress') }}">Weekly Progress</a>
+        </nav>
 
     <form action="{{ url_for('logout') }}" method="POST">
         <button type="submit" class="logout-button">Log Out</button>
     </form>
 </header>
 
-    <h1>Your Screen-Time Dashboard</h1>
+        <h1>Your Screen-Time Dashboard</h1>
+
+        {% if historical %}
+            <p>Viewing your saved report for the week of {{ report_week }}</p>
+        {% endif %}
 
     {% set highest = namespace(day="No data", minutes=0) %}
     {% set lowest = namespace(day="No data", minutes=none) %}

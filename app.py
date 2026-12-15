@@ -39,24 +39,7 @@ days = [
     "Sunday"
 ]
 
-# Dashboard and analytics page
-@app.route("/dashboard")
-def dashboard():
-
-    # Check if the user is logged in
-    if "username" not in session:
-        return redirect(url_for("home"))
-
-    # Get the logged-in username
-    username = session["username"]
-
-    # Load saved screen-time information
-    screen_time_data = load_data(SCREEN_TIME_FILE)
-
-    # Retrieve the logged-in user's screen-time information
-    screen_time_data = screen_time_data.get(username, {})
-
-    # Calculate daily screen time, weekly total, and app usage
+def build_dashboard_data(screen_time_data):
     daily_totals = []
     daily_app_usage = []
     weekly_total = 0
@@ -67,26 +50,15 @@ def dashboard():
         day_data = screen_time_data.get(day, {})
         daily_minutes = day_data.get("total_time", 0)
 
-        daily_totals.append({
-            "day": day,
-            "minutes": daily_minutes
-        })
-
+        daily_totals.append({"day": day, "minutes": daily_minutes})
         weekly_total += daily_minutes
 
         day_apps = []
-
-        for app in day_data.get("applications", []):
-            name = app.get("name", "Unknown")
-            minutes = app.get("total_minutes", 0)
-
-            # Add application usage to the weekly total
+        for entry in day_data.get("applications", []):
+            name = entry.get("name", "Unknown")
+            minutes = entry.get("total_minutes", 0)
             app_totals[name] = app_totals.get(name, 0) + minutes
-
-            day_apps.append({
-                "name": name,
-                "minutes": minutes
-            })
+            day_apps.append({"name": name, "minutes": minutes})
 
         daily_app_usage.append({
             "day": day,
@@ -94,68 +66,64 @@ def dashboard():
             "applications": day_apps
         })
 
-    # Calculate the average using days that have been entered
-    completed_days = sum(
-        1 for day in days if day in screen_time_data
-    )
+    completed_days = sum(1 for day in days if day in screen_time_data)
+    daily_average = weekly_total / completed_days if completed_days > 0 else 0
 
-    daily_average = (
-        weekly_total / completed_days if completed_days > 0 else 0
-    )
-
-    # Load this user's questionnaire answers
-    all_questionnaire_data = load_data(QUESTIONNAIRE_FILE)
-    questionnaire_answers = all_questionnaire_data.get(username, {})
-
-    # Calculate total recorded application usage
-    total_app_minutes = sum(app_totals.values())
-
-    application_priorities = []
-
-    # Show the highest-priority applications first
-    priority_order = {
-        "High": 0,
-        "Medium": 1,
-        "Low": 2
-    }
-
-    application_priorities.sort(
-        key=lambda item: (
-            priority_order[item["priority"]],
-            -item["minutes"]
-        )
-    )
-
-    # Organize app usage by category
     for category, app_list in applications.items():
         category_totals[category] = sum(
             app_totals.get(name, 0) for name in app_list
         )
 
-    # Find the five most-used applications
-    top_apps = sorted(
-        app_totals.items(),
-        key=lambda item: item[1],
-        reverse=True
-    )
+    top_apps = sorted(app_totals.items(), key=lambda item: item[1], reverse=True)
+    max_daily_minutes = max([item["minutes"] for item in daily_totals] + [1])
 
-    # Find the largest daily value for the bar chart
-    max_daily_minutes = max(
-        [item["minutes"] for item in daily_totals] + [1]
-    )
+    return {
+        "daily_totals": daily_totals,
+        "daily_app_usage": daily_app_usage,
+        "app_names": list(app_totals.keys()),
+        "weekly_total": weekly_total,
+        "daily_average": daily_average,
+        "completed_days": completed_days,
+        "top_apps": top_apps,
+        "category_totals": category_totals,
+        "application_priorities": [],
+        "max_daily_minutes": max_daily_minutes,
+    }
+
+
+# Dashboard for the current week
+@app.route("/dashboard")
+def dashboard():
+    if "username" not in session:
+        return redirect(url_for("home"))
+
+    username = session["username"]
+    screen_time_data = load_data(SCREEN_TIME_FILE).get(username, {})
 
     return render_template(
-         "dashboard.html",
-        daily_totals=daily_totals,
-        daily_app_usage=daily_app_usage,
-        app_names=list(app_totals.keys()),
-        weekly_total=weekly_total,
-        daily_average=daily_average,
-        completed_days=completed_days,
-        top_apps=top_apps,
-        category_totals=category_totals,
-        application_priorities=application_priorities,
-        max_daily_minutes=max_daily_minutes
+        "dashboard.html",
+        historical=False,
+        **build_dashboard_data(screen_time_data)
+    )
+
+
+# Dashboard for a saved week
+@app.route("/weekly-report/<week>/dashboard")
+def weekly_dashboard(week):
+    if "username" not in session:
+        return redirect(url_for("home"))
+
+    username = session["username"]
+    report = load_data(HISTORY_FILE).get(username, {}).get(week)
+
+    if not report:
+        return redirect(url_for("progress"))
+
+    return render_template(
+        "dashboard.html",
+        historical=True,
+        report_week=week,
+        **build_dashboard_data(report.get("screen_time", {}))
     )
 # Recommendations page
 @app.route("/recommendations")

@@ -15,9 +15,14 @@
         <h1>ReFocus</h1>
 
         <nav class="main-navigation">
-            <a href="{{ url_for('dashboard') }}">Dashboard</a>
-            <a href="{{ url_for('recommendations') }}" class="active">Recommendations</a>
-            <a href="{{ url_for('progress') }}">Weekly Progress</a>
+            {% if historical %}
+                <a href="{{ url_for('weekly_dashboard', week=report_week) }}">Dashboard</a>
+                <a href="{{ url_for('weekly_report', week=report_week) }}" class="active">Recommendations</a>
+            {% else %}
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('recommendations') }}" class="active">Recommendations</a>
+            {% endif %}
+                <a href="{{ url_for('progress') }}">Weekly Progress</a>
         </nav>
 
         <form action="{{ url_for('logout') }}" method="POST">
@@ -122,8 +127,8 @@
             <div class="allocation-grid">
                 {% for item in data.allocation_suggestions %}
                     <div class="allocation-item">
-                        <h3>{{ item.area }}</h3>
-                        <p>{{ item.suggestion }}</p>
+                        <h3>{{ item.activity }}</h3>
+                        <p>{{ item.minutes }} minutes</p>
                     </div>
                 {% endfor %}
             </div>

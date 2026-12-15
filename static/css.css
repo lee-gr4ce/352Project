@@ -1466,3 +1466,16 @@ body:has(form[action*="logout"]) > a button {
     width: calc(100% - 28px);
   }
 }
+.btn {
+    display: inline-block;
+    padding: 12px 28px;
+    background: #66806b;
+    color: #ffffff;
+    border-radius: 10px;
+    text-decoration: none;
+}
+.logout {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+}

@@ -146,9 +146,9 @@ def recommendations():
         keyword
     )
 
-    # Default to the previous completed week
+    # Default to the current week (Monday)
     today = date.today()
-    default_week = today - timedelta(days=today.weekday() + 7)
+    default_week = today - timedelta(days=today.weekday())
 
     return render_template(
         "recommendations.html",
@@ -210,8 +210,8 @@ def save_report():
             days=selected_date.weekday()
         )
 
-        # Make sure the selected week has ended
-        if week + timedelta(days=6) >= date.today():
+        # Only block weeks that haven't started yet
+        if week > date.today():
             raise ValueError
 
         week = week.isoformat()
@@ -219,7 +219,14 @@ def save_report():
     except ValueError:
         return redirect(url_for(
             "recommendations",
-            error="Please select a valid, completed week."
+            error="Please select a valid week."
+        ))
+
+    # Don't overwrite a week that's already saved
+    if week in load_data(HISTORY_FILE).get(username, {}):
+        return redirect(url_for(
+            "recommendations",
+            error=f"You already saved a report for the week of {week}. Pick a different week."
         ))
 
     # Generate recommendations without YouTube videos
@@ -601,8 +608,25 @@ def screen_time(day):
                     error="Please do not select the same application more than once."
                 )
 
-            # Check application usage against total screen time
-            if recorded_time > total_time:
+             # Check that application usage matches total screen time
+            if recorded_time != total_time:
+
+                diff = abs(total_time - recorded_time)
+                diff_hours, diff_minutes = divmod(diff, 60)
+
+                if recorded_time > total_time:
+                    message = (
+                        f"Your applications add up to {diff_hours}h "
+                        f"{diff_minutes}m MORE than your total daily "
+                        f"screen time. Please lower an app's time."
+                    )
+                else:
+                    message = (
+                        f"Your applications add up to {diff_hours}h "
+                        f"{diff_minutes}m LESS than your total daily "
+                        f"screen time. Please add the missing time to "
+                        f"an app."
+                    )
 
                 return render_template(
                     "screen_time.html",
@@ -611,11 +635,7 @@ def screen_time(day):
                     day_index=day_index,
                     applications=applications,
                     current=current,
-                    error=(
-                        f"Your combined application usage is "
-                        f"{recorded_time} minutes, but your total daily "
-                        f"screen time is only {total_time} minutes."
-                    )
+                    error=message
                 )
 
             # Save the day's information

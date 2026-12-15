@@ -10,8 +10,16 @@
 
 <body class="recommendations-page">
 
-    <!-- Header -->
-    <header class="recommendations-header">
+   <!-- Header -->
+    <header class="main-header">
+        <h1>ReFocus</h1>
+
+        <nav class="main-navigation">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('recommendations') }}" class="active">Recommendations</a>
+            <a href="{{ url_for('progress') }}">Weekly Progress</a>
+        </nav>
+
         <form action="{{ url_for('logout') }}" method="POST">
             <button type="submit" class="logout-button">Log Out</button>
         </form>
@@ -241,21 +249,6 @@
 
     </section>
     {% endif %}
-
-    <!-- Bottom Navigation -->
-    <section class="recommendation-navigation">
-        <a href="{{ url_for('dashboard') }}" class="secondary-button">
-            Back to Dashboard
-        </a>
-
-        <a href="{{ url_for('progress') }}" class="secondary-button">
-            View Weekly Progress
-        </a>
-
-        <a href="{{ url_for('screen_time', day='Monday') }}" class="secondary-button">
-            Back to Screen-Time Input
-        </a>
-    </section>
 
 </body>
 </html>

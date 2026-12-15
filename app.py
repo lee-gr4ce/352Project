@@ -372,6 +372,12 @@ def home():
             session.clear()
             session["username"] = username
 
+            # Check whether the user has previously saved a weekly report
+            history = load_data(HISTORY_FILE)
+
+            if history.get(username):
+                return redirect(url_for("dashboard"))
+
             # Load the user's saved screen time information
             screen_time_data = load_data(SCREEN_TIME_FILE)
             user_screen_time = screen_time_data.get(username, {})

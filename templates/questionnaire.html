@@ -17,7 +17,7 @@
         Please answer these questions so we can create personalized screen-time recommendations for you.
     </p>
 
-    <form action="{{ url_for('questionnaire') }}" method="POST" nonvalidate>
+    <form action="{{ url_for('questionnaire') }}" method="POST" novalidate>
 
         {% if errors %}
             <p class="error">

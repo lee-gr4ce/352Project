@@ -1,37 +1,4 @@
 {
-    "grace": {
-        "biggest_responsibility": "Academic responsibilities",
-        "upcoming_deadlines": [
-            "School assignments or projects"
-        ],
-        "deadline_timing": "Within 2\u20133 days",
-        "status": "Self-employed",
-        "education_level": "Not applicable",
-        "focus_areas": [
-            "Developing professional skills",
-            "Spending time with family and friends",
-            "Pursuing hobbies"
-        ],
-        "interests": [
-            "Health and fitness",
-            "Science",
-            "Language learning"
-        ],
-        "recommendations": {
-            "recommendation_short_videos": "1",
-            "recommendation_tutorials": "2",
-            "recommendation_productivity": "3",
-            "recommendation_time_management": "",
-            "recommendation_mindfulness": ""
-        },
-        "essential_apps": [
-            "Financial applications"
-        ],
-        "social_education_percentage": "Less than 15%",
-        "entertainment_education_percentage": "16\u201349%",
-        "reduction_goal": "6\u201310 hours",
-        "reason": "I spend too much time scrolling."
-    },
     "rin": {
         "biggest_responsibility": "Academic responsibilities",
         "upcoming_deadlines": [
@@ -126,6 +93,37 @@
         ],
         "social_education_percentage": "50\u201374%",
         "entertainment_education_percentage": "50\u201374%",
+        "reduction_goal": "1\u20132 hours",
+        "reason": "I spend too much time scrolling."
+    },
+    "grace": {
+        "biggest_responsibility": "Work or career responsibilities",
+        "upcoming_deadlines": [
+            "School assignments or projects"
+        ],
+        "deadline_timing": "Within 24 hours",
+        "status": "Student",
+        "education_level": "Undergraduate",
+        "focus_areas": [
+            "Studying or learning",
+            "Developing professional skills",
+            "Spending time with family and friends"
+        ],
+        "interests": [
+            "Business"
+        ],
+        "recommendations": {
+            "recommendation_short_videos": "2",
+            "recommendation_tutorials": "1",
+            "recommendation_productivity": "3",
+            "recommendation_time_management": "",
+            "recommendation_mindfulness": ""
+        },
+        "essential_apps": [
+            "Communication applications"
+        ],
+        "social_education_percentage": "Less than 15%",
+        "entertainment_education_percentage": "Less than 15%",
         "reduction_goal": "1\u20132 hours",
         "reason": "I spend too much time scrolling."
     }
